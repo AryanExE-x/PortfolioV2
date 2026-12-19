@@ -91,7 +91,7 @@ export function AmbientSoundToggle({
 }: AmbientSoundToggleProps) {
   const [playing, setPlaying] = useState(true);
   const [loading, setLoading] = useState(false);
-  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(true);
   const [promptDismissed, setPromptDismissed] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -173,9 +173,9 @@ export function AmbientSoundToggle({
       resumePlayback();
     };
     const events: Array<keyof WindowEventMap> = ['pointerdown', 'click', 'touchend', 'keydown'];
-    events.forEach((evt) => window.addEventListener(evt, onGesture, { passive: true, capture: true }));
+    events.forEach((evt) => window.addEventListener(evt, onGesture, { passive: true }));
     unlockCleanupRef.current = () => {
-      events.forEach((evt) => window.removeEventListener(evt, onGesture, { capture: true }));
+      events.forEach((evt) => window.removeEventListener(evt, onGesture));
     };
   }, [clearUnlockListeners, resumePlayback]);
 
@@ -233,8 +233,6 @@ export function AmbientSoundToggle({
           iv_load_policy: 3,
           loop: 1,
           modestbranding: 1,
-          mute: 0,
-          origin: window.location.origin,
           playlist: youtubeId,
           playsinline: 1,
           rel: 0,
@@ -247,9 +245,11 @@ export function AmbientSoundToggle({
             e.target.setVolume(volumeRef.current);
             if (!desiredPlayingRef.current) {
               e.target.pauseVideo();
+              setAutoplayBlocked(false);
               return;
             }
-            // Try unmuted autoplay first; if blocked, pre-buffer silently and show "Tap for sound"
+            // Try unmuted autoplay first; if blocked, pre-buffer silently and keep "Tap for sound" visible
+            isMutedFallbackRef.current = false;
             e.target.unMute();
             e.target.playVideo();
             clearBlockedCheckTimer();
@@ -270,7 +270,7 @@ export function AmbientSoundToggle({
               }
               setAutoplayBlocked(true);
               attachAutoplayUnlock();
-            }, 900);
+            }, 500);
           },
           onStateChange: (e) => {
             // 1 = PLAYING, 2 = PAUSED, 0 = ENDED, 5 = CUED
@@ -316,7 +316,6 @@ export function AmbientSoundToggle({
       ytPlayerRef.current = player;
       const iframe = player.getIframe?.();
       if (iframe) {
-        iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
         iframe.setAttribute('tabindex', '-1');
       }
     } catch {
