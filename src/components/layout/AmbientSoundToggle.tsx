@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Volume2, X } from 'lucide-react';
 
 interface AmbientSoundToggleProps {
   /** Direct MP3/OGG URL (e.g. uploaded later to Supabase Storage). Takes priority over YouTube. */
@@ -87,6 +89,8 @@ export function AmbientSoundToggle({
 }: AmbientSoundToggleProps) {
   const [playing, setPlaying] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+  const [promptDismissed, setPromptDismissed] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const ytContainerRef = useRef<HTMLDivElement | null>(null);
@@ -117,6 +121,7 @@ export function AmbientSoundToggle({
         .play()
         .then(() => {
           isActuallyPlayingRef.current = true;
+          setAutoplayBlocked(false);
           clearUnlockListeners();
         })
         .catch(() => {
@@ -130,6 +135,7 @@ export function AmbientSoundToggle({
         ytPlayerRef.current.unMute();
         ytPlayerRef.current.setVolume(volumeRef.current);
         ytPlayerRef.current.playVideo();
+        setAutoplayBlocked(false);
         clearUnlockListeners();
       } catch {
         // ignore if player isn't ready yet
@@ -140,9 +146,14 @@ export function AmbientSoundToggle({
   const attachAutoplayUnlock = useCallback(() => {
     if (unlockCleanupRef.current || !desiredPlayingRef.current) return;
     const onGesture = (e: Event) => {
-      // Do not re-trigger playback if the user's gesture clicked the sound toggle itself
+      // Do not re-trigger playback if the user's gesture clicked the sound toggle or prompt dismiss button
       const target = e.target as HTMLElement | null;
-      if (target?.closest('[data-ambient-toggle="true"]')) return;
+      if (
+        target?.closest('[data-ambient-toggle="true"]') ||
+        target?.closest('[data-sound-prompt-dismiss="true"]')
+      ) {
+        return;
+      }
       if (!desiredPlayingRef.current) {
         clearUnlockListeners();
         return;
@@ -180,7 +191,8 @@ export function AmbientSoundToggle({
           await el.play();
           isActuallyPlayingRef.current = true;
         } catch {
-          // Browser blocked autoplay before user gesture — unlock silently on first gesture
+          // Browser blocked autoplay before user gesture — surface subtle prompt & unlock on first gesture
+          setAutoplayBlocked(true);
           attachAutoplayUnlock();
         }
       }
@@ -217,26 +229,27 @@ export function AmbientSoundToggle({
             if (!mountedRef.current) return;
             setLoading(false);
             e.target.setVolume(volumeRef.current);
-            if (desiredPlayingRef.current) {
-              // Try unmuted autoplay first; if browser blocks it, keep the stream
-              // buffered silently so the first click/tap/key unmutes instantaneously.
-              e.target.unMute();
-              e.target.playVideo();
-              window.setTimeout(() => {
-                if (desiredPlayingRef.current && !isActuallyPlayingRef.current) {
-                  try {
-                    isMutedFallbackRef.current = true;
-                    e.target.mute();
-                    e.target.playVideo();
-                  } catch {
-                    isMutedFallbackRef.current = false;
-                  }
-                  attachAutoplayUnlock();
-                }
-              }, 500);
-            } else {
+            if (!desiredPlayingRef.current) {
               e.target.pauseVideo();
+              return;
             }
+            // Try unmuted autoplay first; if browser blocks it, keep the stream
+            // buffered silently so the first click/tap/key unmutes instantaneously.
+            e.target.unMute();
+            e.target.playVideo();
+            window.setTimeout(() => {
+              if (desiredPlayingRef.current && !isActuallyPlayingRef.current) {
+                try {
+                  isMutedFallbackRef.current = true;
+                  e.target.mute();
+                  e.target.playVideo();
+                } catch {
+                  isMutedFallbackRef.current = false;
+                }
+                setAutoplayBlocked(true);
+                attachAutoplayUnlock();
+              }
+            }, 500);
           },
           onStateChange: (e) => {
             // 1 = PLAYING, 2 = PAUSED, 0 = ENDED
@@ -252,6 +265,7 @@ export function AmbientSoundToggle({
               }
               if (!isMutedFallbackRef.current) {
                 isActuallyPlayingRef.current = true;
+                setAutoplayBlocked(false);
                 clearUnlockListeners();
               }
             } else if (e.data === 2) {
@@ -314,6 +328,7 @@ export function AmbientSoundToggle({
     if (!next) {
       // Explicit PAUSE (never mute) so playback resumes from the exact position later
       clearUnlockListeners();
+      setAutoplayBlocked(false);
       isMutedFallbackRef.current = false;
       if (audioRef.current) {
         audioRef.current.pause();
@@ -353,6 +368,7 @@ export function AmbientSoundToggle({
     if (ytPlayerRef.current && ytReadyRef.current) {
       try {
         clearUnlockListeners();
+        setAutoplayBlocked(false);
         isMutedFallbackRef.current = false;
         ytPlayerRef.current.unMute();
         ytPlayerRef.current.setVolume(volumeRef.current);
@@ -413,6 +429,50 @@ export function AmbientSoundToggle({
       >
         <div ref={ytContainerRef} />
       </div>
+
+      {/* Subtle floating sound prompt shown only when browser blocks unmuted autoplay */}
+      {typeof document !== 'undefined' &&
+        autoplayBlocked &&
+        !promptDismissed &&
+        playing &&
+        createPortal(
+          <div
+            role="status"
+            aria-live="polite"
+            className="no-print animate-popover-in fixed bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 z-[120] inline-flex items-center rounded-full border backdrop-blur-md shadow-lg"
+            style={{
+              backgroundColor: 'var(--bg-elevated)',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setPromptDismissed(true);
+                resumePlayback();
+              }}
+              className="inline-flex items-center gap-2 h-9 pl-3.5 pr-2.5 text-[12.5px] font-medium cursor-pointer whitespace-nowrap transition-opacity hover:opacity-80"
+            >
+              <Volume2 className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--text-secondary)' }} />
+              <span>Tap for sound</span>
+            </button>
+            <button
+              type="button"
+              data-sound-prompt-dismiss="true"
+              onClick={(e) => {
+                e.stopPropagation();
+                setPromptDismissed(true);
+              }}
+              aria-label="Dismiss sound prompt"
+              className="inline-flex items-center justify-center w-7 h-9 pr-2 cursor-pointer transition-colors hover:text-[var(--text-primary)]"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              <X className="w-3 h-3" />
+            </button>
+          </div>,
+          document.body
+        )}
     </>
   );
 }
