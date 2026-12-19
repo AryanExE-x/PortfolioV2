@@ -2,7 +2,7 @@ import type { PortfolioConfig } from '../types/portfolio';
 
 export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
   brandWordmark: 'aryan',
-  fullName: 'Aryan Prasaddd',
+  fullName: 'Aryan Prasad',
   pronouns: 'he/him',
   role: 'Full Stack Dev · CSE Undergrad',
   location: 'Greater Noida · India',
