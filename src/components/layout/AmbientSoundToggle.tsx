@@ -93,6 +93,7 @@ export function AmbientSoundToggle({
   const ytPlayerRef = useRef<YTPlayer | null>(null);
   const desiredPlayingRef = useRef(true);
   const isActuallyPlayingRef = useRef(false);
+  const isMutedFallbackRef = useRef(false);
   const ytReadyRef = useRef(false);
   const initStartedRef = useRef(false);
   const mountedRef = useRef(true);
@@ -125,9 +126,11 @@ export function AmbientSoundToggle({
     }
     if (ytPlayerRef.current && ytReadyRef.current) {
       try {
+        isMutedFallbackRef.current = false;
         ytPlayerRef.current.unMute();
         ytPlayerRef.current.setVolume(volumeRef.current);
         ytPlayerRef.current.playVideo();
+        clearUnlockListeners();
       } catch {
         // ignore if player isn't ready yet
       }
@@ -140,17 +143,16 @@ export function AmbientSoundToggle({
       // Do not re-trigger playback if the user's gesture clicked the sound toggle itself
       const target = e.target as HTMLElement | null;
       if (target?.closest('[data-ambient-toggle="true"]')) return;
-      if (!desiredPlayingRef.current || isActuallyPlayingRef.current) {
+      if (!desiredPlayingRef.current) {
         clearUnlockListeners();
         return;
       }
       resumePlayback();
     };
-    window.addEventListener('pointerdown', onGesture, { passive: true });
-    window.addEventListener('keydown', onGesture, { passive: true });
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'click', 'touchend', 'keydown'];
+    events.forEach((evt) => window.addEventListener(evt, onGesture, { passive: true }));
     unlockCleanupRef.current = () => {
-      window.removeEventListener('pointerdown', onGesture);
-      window.removeEventListener('keydown', onGesture);
+      events.forEach((evt) => window.removeEventListener(evt, onGesture));
     };
   }, [clearUnlockListeners, resumePlayback]);
 
@@ -216,14 +218,22 @@ export function AmbientSoundToggle({
             setLoading(false);
             e.target.setVolume(volumeRef.current);
             if (desiredPlayingRef.current) {
+              // Try unmuted autoplay first; if browser blocks it, keep the stream
+              // buffered silently so the first click/tap/key unmutes instantaneously.
               e.target.unMute();
               e.target.playVideo();
-              // Schedule unlock fallback in case the browser blocks unmuted autoplay
               window.setTimeout(() => {
                 if (desiredPlayingRef.current && !isActuallyPlayingRef.current) {
+                  try {
+                    isMutedFallbackRef.current = true;
+                    e.target.mute();
+                    e.target.playVideo();
+                  } catch {
+                    isMutedFallbackRef.current = false;
+                  }
                   attachAutoplayUnlock();
                 }
-              }, 600);
+              }, 500);
             } else {
               e.target.pauseVideo();
             }
@@ -240,8 +250,10 @@ export function AmbientSoundToggle({
                 }
                 return;
               }
-              isActuallyPlayingRef.current = true;
-              clearUnlockListeners();
+              if (!isMutedFallbackRef.current) {
+                isActuallyPlayingRef.current = true;
+                clearUnlockListeners();
+              }
             } else if (e.data === 2) {
               isActuallyPlayingRef.current = false;
             } else if (e.data === 0) {
@@ -277,6 +289,7 @@ export function AmbientSoundToggle({
       initStartedRef.current = false;
       ytReadyRef.current = false;
       isActuallyPlayingRef.current = false;
+      isMutedFallbackRef.current = false;
       clearUnlockListeners();
       if (audioRef.current) {
         audioRef.current.pause();
@@ -301,6 +314,7 @@ export function AmbientSoundToggle({
     if (!next) {
       // Explicit PAUSE (never mute) so playback resumes from the exact position later
       clearUnlockListeners();
+      isMutedFallbackRef.current = false;
       if (audioRef.current) {
         audioRef.current.pause();
       }
@@ -338,6 +352,8 @@ export function AmbientSoundToggle({
 
     if (ytPlayerRef.current && ytReadyRef.current) {
       try {
+        clearUnlockListeners();
+        isMutedFallbackRef.current = false;
         ytPlayerRef.current.unMute();
         ytPlayerRef.current.setVolume(volumeRef.current);
         ytPlayerRef.current.playVideo();
