@@ -1,4 +1,4 @@
-# PortfolioV0.10 on Supabase
+# PortfolioV2 on Supabase
 
 The connected project is `vtzopjswabfwmzefggaf`. The database setup has already been applied through Supabase MCP. [The SQL file](./supabase/schema.sql) records the schema and scheduled worker. It targets this project and includes its dashboard URL.
 
@@ -19,7 +19,7 @@ The setup is already deployed. To recreate it, first apply [schema.sql](./supaba
 
 ## Run locally or deploy
 
-1. Use Node 24 and run `npm ci`. The local connection lives in the ignored `.env.local`. On a fresh checkout, copy `.env.example` to `.env.local` and fill in the [publishable key](https://supabase.com/dashboard/project/vtzopjswabfwmzefggaf/settings/api-keys).
+1. Use Node 24 and run `npm ci`. Git ignores `.env.local`, so a fresh checkout needs `.env.example` copied to `.env.local` with the [publishable key](https://supabase.com/dashboard/project/vtzopjswabfwmzefggaf/settings/api-keys) filled in.
 2. Run `npm run dev` and open the URL shown. Use `npm test`, `npm run lint` and `npm run build` to verify changes. The tests use isolated Postgres and simulated HTTP responses. They do not send email.
 3. For Vercel, set the project root to the folder containing this package.json, use the Vite preset and publish `dist`. Copy `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the local file into the deployment environment and rebuild. Vite bundles these values into the browser app. Use only the public Supabase key there.
 

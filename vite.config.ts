@@ -9,6 +9,20 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'check-supabase-config',
+        configResolved({ env, logger }) {
+          const missing = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'].filter(
+            name => !env[name]?.trim(),
+          );
+          if (missing.length) {
+            logger.warn(
+              `The drawboard and contact form need ${missing.join(' and ')}. ` +
+              'Set the missing values in .env.local or the deployment environment, then restart or rebuild.',
+            );
+          }
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
