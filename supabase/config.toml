@@ -1,0 +1,3 @@
+# Only the database worker has the per-drawing upload token checked by this function.
+[functions.portfolio-drawboard-sync]
+verify_jwt = false
