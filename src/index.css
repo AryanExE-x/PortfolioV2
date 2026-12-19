@@ -193,6 +193,27 @@ body {
   will-change: transform;
 }
 
+/* Cursor-matched monochrome glow scroll progress hairline along header bottom edge */
+.scroll-progress-fill {
+  background: linear-gradient(
+    90deg,
+    rgba(11, 12, 16, 0.14) 0%,
+    rgba(11, 12, 16, 0.62) 72%,
+    #0b0c10 100%
+  );
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.24), 0 0 10px rgba(0, 0, 0, 0.12);
+}
+
+.dark .scroll-progress-fill {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(244, 245, 247, 0.72) 72%,
+    #ffffff 100%
+  );
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.52), 0 0 18px rgba(255, 255, 255, 0.22);
+}
+
 /* Seamless marquee animations for Drawboard */
 @keyframes marquee-left {
   0% {

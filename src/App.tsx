@@ -31,6 +31,7 @@ import {
 import { DrawCanvasModal, DrawGalleryModal } from './components/modals/DrawboardModals';
 
 const STORAGE_THEME_KEY = 'flagship_portfolio_theme_v1';
+const ENABLE_SCROLL_PROGRESS = true;
 
 function loadInitialTheme(): ThemeMode {
   try {
@@ -221,6 +222,7 @@ export default function App() {
           theme={theme}
           ambientAudioUrl={config.ambientAudioUrl}
           ambientYoutubeId={config.ambientYoutubeId}
+          showScrollProgress={ENABLE_SCROLL_PROGRESS}
           onToggleTheme={handleToggleTheme}
           onOpenSearch={() => setSearchOpen(true)}
           onNotify={notify}

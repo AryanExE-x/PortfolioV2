@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Menu, Moon, Search, Sun, X } from 'lucide-react';
 import type { ThemeMode } from '../../types/portfolio';
 import { BrandMark } from './BrandMark';
@@ -9,6 +9,7 @@ interface HeaderProps {
   theme: ThemeMode;
   ambientAudioUrl?: string;
   ambientYoutubeId?: string;
+  showScrollProgress?: boolean;
   onToggleTheme: (origin?: { x: number; y: number }) => void;
   onOpenSearch: () => void;
   onNotify?: (message: string) => void;
@@ -27,14 +28,90 @@ export function Header({
   theme,
   ambientAudioUrl,
   ambientYoutubeId,
+  showScrollProgress = true,
   onToggleTheme,
   onOpenSearch,
   onNotify,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('');
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const progressRunnerRef = useRef<HTMLDivElement | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!showScrollProgress) {
+      setActiveSection('');
+      return;
+    }
+
+    let rafId = 0;
+
+    const updateScrollState = () => {
+      rafId = 0;
+      const scrollY = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? Math.max(0, Math.min(1, scrollY / docHeight)) : 0;
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
+        progressBarRef.current.style.opacity = progress > 0.002 ? '1' : '0';
+      }
+
+      if (progressRunnerRef.current) {
+        const headerWidth = headerRef.current?.clientWidth ?? window.innerWidth;
+        const halfSprite = 14;
+        const clampedX = Math.max(halfSprite, Math.min(headerWidth - halfSprite, progress * headerWidth));
+        progressRunnerRef.current.style.transform = `translate3d(${clampedX.toFixed(1)}px, 0, 0) translateX(-50%)`;
+        progressRunnerRef.current.style.opacity = progress > 0.006 ? '1' : '0';
+      }
+
+      // Active section indicator using a consistent viewport anchor line
+      if (scrollY < 100) {
+        setActiveSection('');
+        return;
+      }
+
+      const anchor = scrollY + window.innerHeight * 0.34;
+      const nearBottom = docHeight > 0 && scrollY >= docHeight - 80;
+      let current = '';
+
+      if (nearBottom) {
+        current = NAV_LINKS[NAV_LINKS.length - 1].href.slice(1);
+      } else {
+        for (const link of NAV_LINKS) {
+          const id = link.href.slice(1);
+          const el = document.getElementById(id);
+          if (!el) continue;
+          const top = el.getBoundingClientRect().top + scrollY;
+          if (top <= anchor) {
+            current = id;
+          }
+        }
+      }
+
+      setActiveSection((prev) => (prev === current ? prev : current));
+    };
+
+    const scheduleUpdate = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateScrollState);
+      }
+    };
+
+    updateScrollState();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [showScrollProgress]);
 
   return (
     <header
+      ref={headerRef}
       className="no-print sticky top-0 z-50 w-full backdrop-blur-md border-b header-wave-backdrop"
       style={{
         borderColor: 'var(--border-hairline)',
@@ -54,18 +131,29 @@ export function Header({
           <span>{wordmark}</span>
         </a>
 
-        {/* Zone 2: Clean single-line text navigation links */}
+        {/* Zone 2: Clean single-line text navigation links with active section indicator */}
         <nav aria-label="Main" className="hidden md:flex items-center gap-5 lg:gap-6">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[var(--text-primary)]"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              {link.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const isActive = showScrollProgress && activeSection === link.href.slice(1);
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? 'location' : undefined}
+                className="relative py-1 text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[var(--text-primary)]"
+                style={{ color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)' }}
+              >
+                {link.label}
+                <span
+                  aria-hidden="true"
+                  className={`absolute left-0 right-0 -bottom-[2px] h-[1.5px] rounded-full transition-[transform,opacity] duration-200 origin-left ${
+                    isActive ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0'
+                  }`}
+                  style={{ backgroundColor: 'var(--text-primary)' }}
+                />
+              </a>
+            );
+          })}
         </nav>
 
         {/* Zone 3: Search trigger, Ambient sound spectrum toggle & Theme switch */}
@@ -151,21 +239,68 @@ export function Header({
             borderColor: 'var(--border-hairline)',
           }}
         >
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-2.5 text-[15px] font-medium border-b last:border-b-0"
-              style={{
-                color: 'var(--text-primary)',
-                borderColor: 'var(--border-hairline)',
-              }}
-            >
-              {link.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const isActive = showScrollProgress && activeSection === link.href.slice(1);
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? 'location' : undefined}
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-2.5 text-[15px] font-medium border-b last:border-b-0 flex items-center justify-between"
+                style={{
+                  color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                  borderColor: 'var(--border-hairline)',
+                }}
+              >
+                <span>{link.label}</span>
+                {isActive && (
+                  <span
+                    className="w-1.5 h-1.5 rounded-full"
+                    style={{ backgroundColor: 'var(--text-primary)' }}
+                    aria-hidden="true"
+                  />
+                )}
+              </a>
+            );
+          })}
         </nav>
+      )}
+
+      {/* Ultra-thin glowing scroll progress hairline with theme-matched runner sprite */}
+      {showScrollProgress && (
+        <div
+          className="pointer-events-none absolute inset-x-0 -bottom-[1px] h-[2px] overflow-visible"
+          aria-hidden="true"
+        >
+          <div
+            ref={progressBarRef}
+            className="scroll-progress-fill h-full w-full origin-left opacity-0 transition-opacity duration-200 will-change-transform"
+            style={{ transform: 'scaleX(0)' }}
+          />
+          <div
+            ref={progressRunnerRef}
+            className="absolute left-0 bottom-0 opacity-0 transition-opacity duration-200 will-change-transform select-none"
+            style={{ transform: 'translate3d(12px, 0, 0) translateX(-50%)' }}
+          >
+            <img
+              src="/assets/scroll-runner-black.png"
+              alt=""
+              width={15}
+              height={22}
+              draggable={false}
+              className="block dark:hidden h-[22px] w-auto object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.28)]"
+            />
+            <img
+              src="/assets/scroll-runner-white.png"
+              alt=""
+              width={15}
+              height={22}
+              draggable={false}
+              className="hidden dark:block h-[22px] w-auto object-contain drop-shadow-[0_1px_3px_rgba(255,255,255,0.22)]"
+            />
+          </div>
+        </div>
       )}
     </header>
   );
