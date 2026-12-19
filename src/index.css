@@ -214,6 +214,58 @@ body {
   box-shadow: 0 0 8px rgba(255, 255, 255, 0.52), 0 0 18px rgba(255, 255, 255, 0.22);
 }
 
+.scroll-progress-shell {
+  overflow-x: clip;
+  overflow-y: visible;
+  contain: layout style;
+}
+
+@keyframes scroll-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes scroll-runner-move {
+  from {
+    transform: translate3d(0%, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes scroll-progress-reveal {
+  0% {
+    opacity: 0;
+  }
+  1.2%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress-sda {
+    animation:
+      scroll-bar-grow linear both,
+      scroll-progress-reveal linear both;
+    animation-timeline: scroll(root y), scroll(root y);
+    animation-range: 0% 100%, 0% 100%;
+  }
+
+  .scroll-runner-sda {
+    animation:
+      scroll-runner-move linear both,
+      scroll-progress-reveal linear both;
+    animation-timeline: scroll(root y), scroll(root y);
+    animation-range: 0% 100%, 0% 100%;
+  }
+}
+
 /* Seamless marquee animations for Drawboard */
 @keyframes marquee-left {
   0% {

@@ -45,47 +45,69 @@ export function Header({
       return;
     }
 
+    const supportsSda =
+      typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('animation-timeline', 'scroll()');
+
     let rafId = 0;
+    let docHeight = 0;
+    let trackWidth = 0;
+    let viewportAnchorOffset = 0;
+    let sectionStops: { id: string; top: number }[] = [];
+
+    const measureLayout = () => {
+      const scrollY = window.scrollY;
+      docHeight = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const headerWidth = headerRef.current?.clientWidth ?? window.innerWidth;
+      trackWidth = Math.max(0, headerWidth - 22);
+      viewportAnchorOffset = window.innerHeight * 0.34;
+      sectionStops = NAV_LINKS.map((link) => {
+        const id = link.href.slice(1);
+        const el = document.getElementById(id);
+        return {
+          id,
+          top: el ? el.getBoundingClientRect().top + scrollY : Infinity,
+        };
+      });
+    };
 
     const updateScrollState = () => {
       rafId = 0;
       const scrollY = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = docHeight > 0 ? Math.max(0, Math.min(1, scrollY / docHeight)) : 0;
 
-      if (progressBarRef.current) {
-        progressBarRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
-        progressBarRef.current.style.opacity = progress > 0.002 ? '1' : '0';
+      // Fallback path only when CSS Scroll-Driven Animations are unavailable
+      if (!supportsSda) {
+        const progress = docHeight > 0 ? Math.max(0, Math.min(1, scrollY / docHeight)) : 0;
+
+        if (progressBarRef.current) {
+          progressBarRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
+          progressBarRef.current.style.opacity = progress > 0.002 ? '1' : '0';
+        }
+
+        if (progressRunnerRef.current) {
+          const x = progress * trackWidth;
+          progressRunnerRef.current.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+          progressRunnerRef.current.style.opacity = progress > 0.004 ? '1' : '0';
+        }
       }
 
-      if (progressRunnerRef.current) {
-        const headerWidth = headerRef.current?.clientWidth ?? window.innerWidth;
-        const halfSprite = 14;
-        const clampedX = Math.max(halfSprite, Math.min(headerWidth - halfSprite, progress * headerWidth));
-        progressRunnerRef.current.style.transform = `translate3d(${clampedX.toFixed(1)}px, 0, 0) translateX(-50%)`;
-        progressRunnerRef.current.style.opacity = progress > 0.006 ? '1' : '0';
-      }
-
-      // Active section indicator using a consistent viewport anchor line
+      // Active section indicator using pre-cached offsets (zero forced reflow during scroll)
       if (scrollY < 100) {
-        setActiveSection('');
+        setActiveSection((prev) => (prev === '' ? prev : ''));
         return;
       }
 
-      const anchor = scrollY + window.innerHeight * 0.34;
+      const anchor = scrollY + viewportAnchorOffset;
       const nearBottom = docHeight > 0 && scrollY >= docHeight - 80;
       let current = '';
 
       if (nearBottom) {
         current = NAV_LINKS[NAV_LINKS.length - 1].href.slice(1);
       } else {
-        for (const link of NAV_LINKS) {
-          const id = link.href.slice(1);
-          const el = document.getElementById(id);
-          if (!el) continue;
-          const top = el.getBoundingClientRect().top + scrollY;
-          if (top <= anchor) {
-            current = id;
+        for (const stop of sectionStops) {
+          if (stop.top <= anchor) {
+            current = stop.id;
           }
         }
       }
@@ -99,12 +121,25 @@ export function Header({
       }
     };
 
+    const handleResize = () => {
+      measureLayout();
+      scheduleUpdate();
+    };
+
+    measureLayout();
     updateScrollState();
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
+    resizeObserver?.observe(document.documentElement);
+
+    document.fonts?.ready.then(handleResize).catch(() => {});
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
     return () => {
+      resizeObserver?.disconnect();
       window.removeEventListener('scroll', scheduleUpdate);
-      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('resize', handleResize);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [showScrollProgress]);
@@ -267,38 +302,42 @@ export function Header({
         </nav>
       )}
 
-      {/* Ultra-thin glowing scroll progress hairline with theme-matched runner sprite */}
+      {/* Ultra-thin glowing scroll progress hairline + GPU compositor-driven crewmate runner */}
       {showScrollProgress && (
         <div
-          className="pointer-events-none absolute inset-x-0 -bottom-[1px] h-[2px] overflow-visible"
+          className="scroll-progress-shell pointer-events-none absolute inset-x-0 -bottom-[1px] h-[2px]"
           aria-hidden="true"
         >
           <div
             ref={progressBarRef}
-            className="scroll-progress-fill h-full w-full origin-left opacity-0 transition-opacity duration-200 will-change-transform"
-            style={{ transform: 'scaleX(0)' }}
+            className="scroll-progress-fill scroll-progress-sda h-full w-full origin-left will-change-transform"
           />
-          <div
-            ref={progressRunnerRef}
-            className="absolute left-0 bottom-0 opacity-0 transition-opacity duration-200 will-change-transform select-none"
-            style={{ transform: 'translate3d(12px, 0, 0) translateX(-50%)' }}
-          >
-            <img
-              src="/assets/scroll-runner-black.png"
-              alt=""
-              width={15}
-              height={22}
-              draggable={false}
-              className="block dark:hidden h-[22px] w-auto object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.28)]"
-            />
-            <img
-              src="/assets/scroll-runner-white.png"
-              alt=""
-              width={15}
-              height={22}
-              draggable={false}
-              className="hidden dark:block h-[22px] w-auto object-contain drop-shadow-[0_1px_3px_rgba(255,255,255,0.22)]"
-            />
+          <div className="pointer-events-none absolute inset-x-[11px] bottom-[1px] h-0 overflow-visible">
+            <div
+              ref={progressRunnerRef}
+              className="scroll-runner-sda w-full will-change-transform"
+            >
+              <img
+                src="/assets/scroll-runner-black.png"
+                alt=""
+                width={15}
+                height={22}
+                loading="eager"
+                decoding="sync"
+                draggable={false}
+                className="block dark:hidden absolute left-0 bottom-0 -translate-x-1/2 h-[22px] w-auto object-contain select-none"
+              />
+              <img
+                src="/assets/scroll-runner-white.png"
+                alt=""
+                width={16}
+                height={22}
+                loading="eager"
+                decoding="sync"
+                draggable={false}
+                className="hidden dark:block absolute left-0 bottom-0 -translate-x-1/2 h-[22px] w-auto object-contain select-none"
+              />
+            </div>
           </div>
         </div>
       )}
