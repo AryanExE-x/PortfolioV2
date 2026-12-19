@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { ThemeMode } from '../../types/portfolio';
 import {
@@ -22,14 +22,32 @@ interface CodingActivitySectionProps {
   theme: ThemeMode;
 }
 
-const DARK_LEVELS = ['#16181f', '#2f333f', '#565c6b', '#989fad', '#e6e8ed'] as const;
-const LIGHT_LEVELS = ['#eef1f6', '#d1d7e2', '#959eae', '#4e5666', '#0f172a'] as const;
+const DARK_EMPTY = '#16181f';
+const LIGHT_EMPTY = '#eef1f6';
+const LEGEND_COUNTS = [0, 2, 4, 7, 20] as const;
+
+function getContributionTileColor(count: number, theme: ThemeMode): string {
+  if (count <= 0) return theme === 'dark' ? DARK_EMPTY : LIGHT_EMPTY;
+
+  let alpha: number;
+  if (count <= 3) {
+    alpha = 0.15 + (count - 1) * 0.09; // 1 → 0.15, 2 → 0.24, 3 → 0.33
+  } else {
+    // Brighter step past 3 contributions, smoothly increasing opacity per contribution
+    alpha = Math.min(1, 0.48 + 0.52 * (1 - Math.exp(-(count - 3) / 7)));
+  }
+
+  const rgb = theme === 'dark' ? '244, 246, 250' : '15, 23, 42';
+  return `rgba(${rgb}, ${alpha.toFixed(3)})`;
+}
 
 export function CodingActivitySection({ theme }: CodingActivitySectionProps) {
   const [github, setGithub] = useState<GitHubActivityData>(INITIAL_GITHUB_ACTIVITY);
   const [leetcode, setLeetcode] = useState<LeetCodeStatsData>(INITIAL_LEETCODE_STATS);
   const [hoveredDay, setHoveredDay] = useState<GitHubDay | null>(null);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const githubScrollRef = useRef<HTMLDivElement | null>(null);
+  const userScrolledGithubRef = useRef(false);
 
   // Silently refresh real public stats in the background
   useEffect(() => {
@@ -90,11 +108,31 @@ export function CodingActivitySection({ theme }: CodingActivitySectionProps) {
     return () => controller.abort();
   }, []);
 
-  const palette = theme === 'dark' ? DARK_LEVELS : LIGHT_LEVELS;
   const weeks = useMemo(
     () => groupContributionsByWeek(github.contributions),
     [github.contributions]
   );
+
+  // Start the GitHub heatmap scrolled to the most recent month on narrow screens
+  useLayoutEffect(() => {
+    const el = githubScrollRef.current;
+    if (!el || userScrolledGithubRef.current) return;
+    if (el.scrollWidth > el.clientWidth) {
+      el.scrollLeft = el.scrollWidth - el.clientWidth;
+    }
+  }, [weeks]);
+
+  useEffect(() => {
+    const onResize = () => {
+      const el = githubScrollRef.current;
+      if (!el || userScrolledGithubRef.current) return;
+      if (el.scrollWidth > el.clientWidth) {
+        el.scrollLeft = el.scrollWidth - el.clientWidth;
+      }
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const lcSeries = useMemo(
     () => buildLeetCodeSeries(leetcode.submissionCalendar),
@@ -169,7 +207,19 @@ export function CodingActivitySection({ theme }: CodingActivitySectionProps) {
           </a>
         </div>
 
-        <div className="overflow-x-auto pb-1 -mx-1 px-1">
+        <div
+          ref={githubScrollRef}
+          className="overflow-x-auto pb-1 -mx-1 px-1"
+          onTouchStart={() => {
+            userScrolledGithubRef.current = true;
+          }}
+          onPointerDown={() => {
+            userScrolledGithubRef.current = true;
+          }}
+          onWheel={() => {
+            userScrolledGithubRef.current = true;
+          }}
+        >
           <div className="min-w-[680px]">
             {/* Month labels */}
             <div
@@ -226,10 +276,10 @@ export function CodingActivitySection({ theme }: CodingActivitySectionProps) {
                         title={`${day.count} ${day.count === 1 ? 'contribution' : 'contributions'} on ${formatReadableDate(day.date)}`}
                         className="block w-full aspect-square rounded-[2.5px]"
                         style={{
-                          backgroundColor: palette[day.level],
+                          backgroundColor: getContributionTileColor(day.count, theme),
                           boxShadow: isHovered
                             ? theme === 'dark'
-                              ? '0 0 0 1px rgba(255,255,255,0.7)'
+                              ? '0 0 0 1px rgba(255,255,255,0.75)'
                               : '0 0 0 1px rgba(15,23,42,0.55)'
                             : undefined,
                         }}
@@ -258,11 +308,11 @@ export function CodingActivitySection({ theme }: CodingActivitySectionProps) {
           </span>
 
           <div className="inline-flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
-            {palette.map((color, idx) => (
+            {LEGEND_COUNTS.map((sampleCount, idx) => (
               <span
                 key={`legend-${idx}`}
                 className="w-2.5 h-2.5 rounded-[2.5px] inline-block"
-                style={{ backgroundColor: color }}
+                style={{ backgroundColor: getContributionTileColor(sampleCount, theme) }}
                 aria-hidden="true"
               />
             ))}
