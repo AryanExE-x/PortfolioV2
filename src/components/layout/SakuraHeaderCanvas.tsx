@@ -293,10 +293,21 @@ export function SakuraHeaderCanvas({ theme }: SakuraHeaderCanvasProps) {
 
     let width = 920;
     let height = 234;
-    let cachedTheme: ThemeMode = themeRef.current;
-    let treeCache = buildTreeSprite(width, height, cachedTheme === 'dark');
-    let petalFilled = buildPetalSprite(7.5, cachedTheme === 'dark', true);
-    let petalOutline = buildPetalSprite(7.5, cachedTheme === 'dark', false);
+    let treeCaches: Record<ThemeMode, ReturnType<typeof buildTreeSprite>> = {
+      dark: buildTreeSprite(width, height, true),
+      light: buildTreeSprite(width, height, false),
+    };
+    let petalFilledSprites: Record<ThemeMode, HTMLCanvasElement> = {
+      dark: buildPetalSprite(7.5, true, true),
+      light: buildPetalSprite(7.5, false, true),
+    };
+    let petalOutlineSprites: Record<ThemeMode, HTMLCanvasElement> = {
+      dark: buildPetalSprite(7.5, true, false),
+      light: buildPetalSprite(7.5, false, false),
+    };
+    let treeCache = treeCaches[themeRef.current];
+    let petalFilled = petalFilledSprites[themeRef.current];
+    let petalOutline = petalOutlineSprites[themeRef.current];
     let petals: Petal[] = [];
 
     const createPetal = (randomizeY = false): Petal => {
@@ -325,10 +336,26 @@ export function SakuraHeaderCanvas({ theme }: SakuraHeaderCanvasProps) {
       };
     };
 
-    const rebuildCaches = (isDark: boolean) => {
-      treeCache = buildTreeSprite(width, height, isDark);
-      petalFilled = buildPetalSprite(7.5, isDark, true);
-      petalOutline = buildPetalSprite(7.5, isDark, false);
+    const syncThemeSprites = (mode: ThemeMode) => {
+      treeCache = treeCaches[mode];
+      petalFilled = petalFilledSprites[mode];
+      petalOutline = petalOutlineSprites[mode];
+    };
+
+    const rebuildAllCaches = () => {
+      treeCaches = {
+        dark: buildTreeSprite(width, height, true),
+        light: buildTreeSprite(width, height, false),
+      };
+      petalFilledSprites = {
+        dark: buildPetalSprite(7.5, true, true),
+        light: buildPetalSprite(7.5, false, true),
+      };
+      petalOutlineSprites = {
+        dark: buildPetalSprite(7.5, true, false),
+        light: buildPetalSprite(7.5, false, false),
+      };
+      syncThemeSprites(themeRef.current);
     };
 
     const resize = () => {
@@ -339,8 +366,7 @@ export function SakuraHeaderCanvas({ theme }: SakuraHeaderCanvasProps) {
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      rebuildCaches(themeRef.current === 'dark');
-      cachedTheme = themeRef.current;
+      rebuildAllCaches();
       const count = Math.min(36, Math.max(22, Math.round(width / 26)));
       petals = Array.from({ length: count }, () => createPetal(true));
     };
@@ -357,10 +383,7 @@ export function SakuraHeaderCanvas({ theme }: SakuraHeaderCanvasProps) {
 
     const renderFrame = (dt: number) => {
       const isDark = themeRef.current === 'dark';
-      if (cachedTheme !== themeRef.current) {
-        rebuildCaches(isDark);
-        cachedTheme = themeRef.current;
-      }
+      syncThemeSprites(themeRef.current);
 
       elapsed += dt;
       ctx.clearRect(0, 0, width, height);
@@ -459,7 +482,9 @@ export function SakuraHeaderCanvas({ theme }: SakuraHeaderCanvasProps) {
     );
     io.observe(container);
 
-    renderNowRef.current = () => renderFrame(0);
+    renderNowRef.current = () => {
+      if (inView) renderFrame(0);
+    };
     renderFrame(0.016);
     startLoop();
 

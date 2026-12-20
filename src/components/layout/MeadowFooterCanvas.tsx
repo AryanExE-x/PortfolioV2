@@ -106,9 +106,16 @@ export function MeadowFooterCanvas({ theme }: MeadowFooterCanvasProps) {
 
     let width = 920;
     let height = 214;
-    let cachedTheme: ThemeMode = themeRef.current;
-    let flowerFilled = buildFlowerSprite(11, 5, false, cachedTheme === 'dark');
-    let flowerOutline = buildFlowerSprite(11, 6, true, cachedTheme === 'dark');
+    let flowerFilledSprites: Record<ThemeMode, HTMLCanvasElement> = {
+      dark: buildFlowerSprite(11, 5, false, true),
+      light: buildFlowerSprite(11, 5, false, false),
+    };
+    let flowerOutlineSprites: Record<ThemeMode, HTMLCanvasElement> = {
+      dark: buildFlowerSprite(11, 6, true, true),
+      light: buildFlowerSprite(11, 6, true, false),
+    };
+    let flowerFilled = flowerFilledSprites[themeRef.current];
+    let flowerOutline = flowerOutlineSprites[themeRef.current];
 
     let blades: Blade[] = [];
     let flowers: Wildflower[] = [];
@@ -181,9 +188,9 @@ export function MeadowFooterCanvas({ theme }: MeadowFooterCanvasProps) {
       windPetals = Array.from({ length: petalCount }, () => spawnPetal(true));
     };
 
-    const rebuildSprites = (isDark: boolean) => {
-      flowerFilled = buildFlowerSprite(11, 5, false, isDark);
-      flowerOutline = buildFlowerSprite(11, 6, true, isDark);
+    const syncThemeSprites = (mode: ThemeMode) => {
+      flowerFilled = flowerFilledSprites[mode];
+      flowerOutline = flowerOutlineSprites[mode];
     };
 
     const resize = () => {
@@ -194,8 +201,7 @@ export function MeadowFooterCanvas({ theme }: MeadowFooterCanvasProps) {
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      rebuildSprites(themeRef.current === 'dark');
-      cachedTheme = themeRef.current;
+      syncThemeSprites(themeRef.current);
       seedScene();
     };
 
@@ -211,10 +217,7 @@ export function MeadowFooterCanvas({ theme }: MeadowFooterCanvasProps) {
 
     const renderFrame = (dt: number) => {
       const isDark = themeRef.current === 'dark';
-      if (cachedTheme !== themeRef.current) {
-        rebuildSprites(isDark);
-        cachedTheme = themeRef.current;
-      }
+      syncThemeSprites(themeRef.current);
 
       elapsed += dt;
       ctx.clearRect(0, 0, width, height);
@@ -391,7 +394,9 @@ export function MeadowFooterCanvas({ theme }: MeadowFooterCanvasProps) {
     );
     io.observe(container);
 
-    renderNowRef.current = () => renderFrame(0);
+    renderNowRef.current = () => {
+      if (inView) renderFrame(0);
+    };
     renderFrame(0.016);
     startLoop();
 

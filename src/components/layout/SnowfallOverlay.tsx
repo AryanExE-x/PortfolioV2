@@ -27,12 +27,7 @@ export function SnowfallOverlay({ theme }: SnowfallOverlayProps) {
   const renderOnceRef = useRef<(() => void) | null>(null);
 
   useLayoutEffect(() => {
-    const changed = themeRef.current !== theme;
     themeRef.current = theme;
-    if (changed) {
-      colorMixRef.current = theme === 'dark' ? 1 : 0;
-      renderOnceRef.current?.();
-    }
   }, [theme]);
 
   useEffect(() => {

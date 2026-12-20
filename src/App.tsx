@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { ArrowUp } from 'lucide-react';
 import { DEFAULT_PORTFOLIO_CONFIG } from './data/portfolioConfig';
@@ -50,6 +50,10 @@ export default function App() {
   const [loadingDrawings, setLoadingDrawings] = useState(false);
   const [galleryError, setGalleryError] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>(loadInitialTheme);
+  const themeRef = useRef<ThemeMode>(theme);
+  const activeTransitionRef = useRef<{ skipTransition?: () => void } | null>(null);
+  const activeVeilRef = useRef<{ el: HTMLDivElement; timer: number } | null>(null);
+  themeRef.current = theme;
 
   // Smooth scrolling across wheel & anchor navigation
   useSmoothScroll();
@@ -99,58 +103,125 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const handleToggleTheme = useCallback(
-    (origin?: { x: number; y: number }) => {
-      const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
-      const root = document.documentElement;
+  useEffect(() => {
+    return () => {
+      if (activeVeilRef.current) {
+        window.clearTimeout(activeVeilRef.current.timer);
+        activeVeilRef.current.el.remove();
+        activeVeilRef.current = null;
+      }
+      try {
+        activeTransitionRef.current?.skipTransition?.();
+      } catch {
+        // ignore
+      }
+      activeTransitionRef.current = null;
+    };
+  }, []);
 
-      const applyNextTheme = () => {
-        root.classList.toggle('dark', next === 'dark');
-        try {
-          window.localStorage.setItem(STORAGE_THEME_KEY, next);
-        } catch {
-          // ignore storage errors
-        }
+  const handleToggleTheme = useCallback((origin?: { x: number; y: number }) => {
+    const previous = themeRef.current;
+    const next: ThemeMode = previous === 'dark' ? 'light' : 'dark';
+    themeRef.current = next;
+    const root = document.documentElement;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isTouchOrMobile =
+      typeof window !== 'undefined' &&
+      (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768);
+
+    // Clear any in-flight mobile veil or desktop view transition so rapid taps never drop or lag
+    if (activeVeilRef.current) {
+      window.clearTimeout(activeVeilRef.current.timer);
+      activeVeilRef.current.el.remove();
+      activeVeilRef.current = null;
+    }
+
+    const applyDomAndState = (sync: boolean) => {
+      root.classList.toggle('dark', next === 'dark');
+      if (sync) {
         flushSync(() => {
           setTheme(next);
         });
-      };
+      } else {
+        setTheme(next);
+      }
+    };
 
-      let x = origin?.x;
-      let y = origin?.y;
-      if (x === undefined || y === undefined) {
-        const toggleBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle="true"]');
-        if (toggleBtn) {
-          const rect = toggleBtn.getBoundingClientRect();
-          x = rect.left + rect.width / 2;
-          y = rect.top + rect.height / 2;
-        } else {
-          x = window.innerWidth * 0.5;
-          y = 0;
+    const doc = document as Document & {
+      startViewTransition?: (updateCallback: () => void) => {
+        finished: Promise<void>;
+        skipTransition?: () => void;
+      };
+    };
+
+    if (prefersReduced) {
+      applyDomAndState(false);
+      return;
+    }
+
+    // Mobile/touch fast path: single GPU-composited fade veil over instant theme flip (zero snapshot lag)
+    if (isTouchOrMobile || !doc.startViewTransition) {
+      const veil = document.createElement('div');
+      veil.className = 'theme-veil';
+      veil.setAttribute('aria-hidden', 'true');
+      veil.style.backgroundColor = previous === 'dark' ? '#08090c' : '#fafbfc';
+      document.body.appendChild(veil);
+      applyDomAndState(false);
+      const timer = window.setTimeout(() => {
+        veil.remove();
+        if (activeVeilRef.current?.el === veil) {
+          activeVeilRef.current = null;
         }
+      }, 280);
+      activeVeilRef.current = { el: veil, timer };
+      return;
+    }
+
+    // Desktop fine-pointer circular View Transition (cancel-safe for rapid clicks)
+    try {
+      activeTransitionRef.current?.skipTransition?.();
+    } catch {
+      // ignore
+    }
+
+    let x = origin?.x;
+    let y = origin?.y;
+    if (x === undefined || y === undefined) {
+      const toggleBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle="true"]');
+      if (toggleBtn) {
+        const rect = toggleBtn.getBoundingClientRect();
+        x = rect.left + rect.width / 2;
+        y = rect.top + rect.height / 2;
+      } else {
+        x = window.innerWidth * 0.5;
+        y = 0;
       }
+    }
 
-      root.style.setProperty('--vt-x', `${x}px`);
-      root.style.setProperty('--vt-y', `${y}px`);
+    root.style.setProperty('--vt-x', `${x}px`);
+    root.style.setProperty('--vt-y', `${y}px`);
 
-      const doc = document as Document & {
-        startViewTransition?: (updateCallback: () => void) => { finished: Promise<void> };
-      };
-      const prefersReduced =
-        typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      if (!doc.startViewTransition || prefersReduced) {
-        applyNextTheme();
-        return;
-      }
-
-      doc.startViewTransition(() => {
-        applyNextTheme();
+    try {
+      const transition = doc.startViewTransition(() => {
+        applyDomAndState(true);
       });
-    },
-    [theme]
-  );
+      activeTransitionRef.current = transition;
+      transition.finished
+        .catch(() => {
+          // ignore aborted transitions from rapid clicks
+        })
+        .finally(() => {
+          if (activeTransitionRef.current === transition) {
+            activeTransitionRef.current = null;
+          }
+        });
+    } catch {
+      applyDomAndState(false);
+    }
+  }, []);
 
   const loadPage = useCallback(async (before?: Parameters<typeof database.loadDrawings>[0]) => {
     setLoadingDrawings(true);

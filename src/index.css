@@ -512,7 +512,15 @@ html {
   }
 }
 
-/* Circular View Transitions theme reveal (ramaa.tech style) */
+/* Circular View Transitions theme reveal (desktop fine pointer) */
+::view-transition,
+::view-transition-group(root),
+::view-transition-image-pair(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  pointer-events: none !important;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -525,7 +533,7 @@ html {
 
 ::view-transition-new(root) {
   z-index: 9999;
-  animation: theme-reveal 0.65s var(--ease-io) both;
+  animation: theme-reveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes theme-reveal {
@@ -537,12 +545,33 @@ html {
   }
 }
 
+/* Zero-snapshot pure GPU-composited crossfade veil for buttery-smooth mobile theme toggling */
+@keyframes theme-veil-out {
+  0% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.theme-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  will-change: opacity;
+  transform: translateZ(0);
+  animation: theme-veil-out 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee-slow,
   .animate-dialog-in,
   .animate-popover-in,
   .dynamic-banner-glow,
-  .spectrum-bar-active {
+  .spectrum-bar-active,
+  .theme-veil {
     animation: none !important;
   }
 

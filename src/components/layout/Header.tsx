@@ -236,7 +236,7 @@ export function Header({
                 onToggleTheme({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
               }
             }}
-            className="inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-[border-color] duration-150 cursor-pointer shrink-0 hover:border-[var(--border-strong)]"
+            className="relative inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-[border-color,transform] duration-150 active:scale-92 touch-manipulation select-none cursor-pointer shrink-0 hover:border-[var(--border-strong)]"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-hairline)',
@@ -245,7 +245,22 @@ export function Header({
             aria-label={theme === 'dark' ? 'Light theme' : 'Dark theme'}
             title={theme === 'dark' ? 'Switch to light theme' : 'Switch to matte black theme'}
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            <Sun
+              className="w-4 h-4 absolute transition-[transform,opacity] duration-200 ease-out will-change-transform"
+              style={{
+                opacity: theme === 'dark' ? 1 : 0,
+                transform: theme === 'dark' ? 'rotate(0deg) scale(1)' : 'rotate(-75deg) scale(0.55)',
+              }}
+              aria-hidden="true"
+            />
+            <Moon
+              className="w-4 h-4 absolute transition-[transform,opacity] duration-200 ease-out will-change-transform"
+              style={{
+                opacity: theme === 'light' ? 1 : 0,
+                transform: theme === 'light' ? 'rotate(0deg) scale(1)' : 'rotate(75deg) scale(0.55)',
+              }}
+              aria-hidden="true"
+            />
           </button>
 
           <button
