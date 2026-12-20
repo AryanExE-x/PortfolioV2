@@ -132,10 +132,40 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
       label: 'Mail',
       url: 'https://mail.google.com/mail/?view=cm&fs=1&to=contact.aryan.p%40gmail.com',
     },
-    { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/aryanprasad8888/' },
+    { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/iamaryanp' },
     { id: 'github', label: 'GitHub', url: 'https://github.com/AryanExE-x' },
   ],
   projects: [
+    {
+      id: 'memoport',
+      title: 'memoport',
+      tagline: 'Portable memory tool that lets you switch AI agents when you run out of tokens without losing context.',
+      category: 'AI Systems',
+      year: '2026',
+      role: 'Creator & Full-Stack',
+      timeline: 'Shipped · Live',
+      liveUrl: 'https://memoport.vercel.app/',
+      imageAlt: 'memoport portable memory handoff diagram transferring structured chat context and handoff.zip between AI agents',
+      featured: true,
+      stack: ['JavaScript', 'HTML / CSS', 'Supabase', 'ZIP Engine', 'Lenis'],
+      summary:
+        'Built memoport, a portable memory and handoff tool that turns AI conversations into structured, agent-ready ZIP bundles. When a session hits its token limit or you switch between ChatGPT, Claude, Gemini, Cursor, or any coding agent mid-build, memoport preserves your exact cutoff state, decisions, project files, and next steps so the next AI picks up right where you left off.',
+      challenge:
+        'Hitting token limits mid-project forces developers to repeat architecture rules, paste massive transcripts, or lose track of which code blocks were already edited — and raw exports often risk leaking .env secrets or bloating prompts with node_modules.',
+      solution:
+        'Created a four-step capture-to-handoff pipeline that ingests share links, copy-pasted threads, or exported chat archives, filters out secrets and heavy dependencies automatically, and packages everything into a universal handoff ZIP with an exact continuation prompt.',
+      highlights: [
+        'Builds universal handoff ZIP bundles containing START_HERE.md, CONTINUE_PROMPT.md, MEMORY.md, memory.json, CHANGES_LOG.md, full chat transcripts, and separated imported vs. agent-received files.',
+        'Automatically skips node_modules and .env* files while masking API keys, private tokens, passwords, and emails before export.',
+        'Captures the original chat title, locked requirements, open bugs, and exact cutoff line alongside versioned restorable snapshots and Supabase cloud + local browser sync.',
+      ],
+      metrics: [
+        { label: 'Bundle format', value: 'Universal .zip' },
+        { label: 'Security', value: 'Auto redaction' },
+        { label: 'Sync', value: 'Cloud + Local' },
+      ],
+      accentColor: '#335ae9',
+    },
     {
       id: 'phi-dro',
       title: '𝜙-DRO',
@@ -210,129 +240,6 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
         { label: 'Reliability', value: '34 / 34 Passed' },
       ],
       accentColor: '#a1a1aa',
-    },
-    {
-      id: 'helm',
-      title: 'Helm',
-      tagline: 'Steer laptop AI agents from your phone with zero friction.',
-      category: 'AI Systems',
-      year: '2026',
-      role: 'Product Design & Full-Stack',
-      timeline: '6 weeks',
-      liveUrl: 'https://example.com/helm',
-      imageUrl: '/src/assets/images/project_helm_1797618554148.jpg',
-      imageAlt: 'Helm matte-black titanium smartphone displaying dark monochrome interface',
-      featured: true,
-      stack: ['React', 'WebSockets', 'Node.js', 'Tailwind CSS'],
-      summary:
-        'A secure mobile companion interface that pairs with your desktop workstation over an encrypted local bridge, letting engineers approve diffs, inspect terminal logs, and queue prompts while away from their desk.',
-      challenge:
-        'Long-running autonomous coding tasks often pause on a single confirmation prompt. Existing remote desktop tools feel cramped and clumsy on a smartphone screen.',
-      solution:
-        'Designed a gesture-first command card system centered on crisp typography, QR pairing, and high-contrast matte surfaces legible in any lighting.',
-      highlights: [
-        'Sub-100ms encrypted pairing via ephemeral QR code handshake.',
-        'Thumb-zone approval cards with diff previews and quick follow-up chips.',
-        'Zero-cloud mode that runs cleanly over local Wi-Fi or Tailscale.',
-      ],
-      metrics: [
-        { label: 'Pairing time', value: '2.4 sec' },
-        { label: 'Median latency', value: '38 ms' },
-        { label: 'Active installs', value: '6.2k' },
-      ],
-      accentColor: '#71717a',
-    },
-    {
-      id: 'termcute',
-      title: 'TermCute',
-      tagline: 'An animated CLI that themes modern developer terminals.',
-      category: 'Developer Tools',
-      year: '2025',
-      role: 'Creator & Visual Direction',
-      timeline: '3 weeks',
-      liveUrl: 'https://example.com/termcute',
-      imageUrl: '/src/assets/images/project_termcute_1797618555265.jpg',
-      imageAlt: 'TermCute smoked-glass desktop window reflecting nocturnal moonlight ripples',
-      featured: true,
-      stack: ['TypeScript', 'Node CLI', 'ANSI Shaders', 'JSON Schema'],
-      summary:
-        'A lightweight command-line experience that pairs curated atmospheric backgrounds, balanced WCAG-verified ANSI palettes, and crisp prompt glyphs for Windows Terminal, Ghostty, and Kitty.',
-      challenge:
-        'Customizing terminal aesthetics usually means hand-editing brittle JSON configs and hunting for readable color contrast across light and dark syntax tokens.',
-      solution:
-        'Created an interactive previewer inside the CLI with instant live theme swaps, automatic backup snapshots, and curated cinema-grade palettes.',
-      highlights: [
-        'Non-destructive config patching with instant one-command rollback.',
-        '12 handcrafted matte-black, atmospheric ocean, and minimal daylight palettes.',
-        'Interactive keyboard carousel rendered smoothly in standard terminals.',
-      ],
-      metrics: [
-        { label: 'CLI bundle', value: '142 KB' },
-        { label: 'Curated themes', value: '12 palettes' },
-        { label: 'Stars on GitHub', value: '3.1k' },
-      ],
-      accentColor: '#94a3b8',
-    },
-    {
-      id: 'tastecode',
-      title: 'TasteCode',
-      tagline: 'Carry your engineering taste into any AI coding agent.',
-      category: 'Design Systems',
-      year: '2025',
-      role: 'System Architect & UI',
-      timeline: '5 weeks',
-      liveUrl: 'https://example.com/tastecode',
-      imageUrl: '/src/assets/images/project_tastecode_1797618555571.jpg',
-      imageAlt: 'TasteCode stacked anodized matte-black aluminum slabs with copper rim light',
-      featured: true,
-      stack: ['Next.js', 'TypeScript', 'AST Rules', 'MDX'],
-      summary:
-        'A portable profile specification that captures your typography preferences, spacing math, component architecture, and code style conventions so every AI coding session ships work that feels unmistakably yours.',
-      challenge:
-        'Every new AI coding session resets to generic defaults—repeating boilerplate patterns, mismatched palettes, and inconsistent module structure.',
-      solution:
-        'Built an interactive rule studio that compiles human-curated visual and engineering principles into crisp, token-efficient rule packs compatible with modern IDE agents.',
-      highlights: [
-        'Portable JSON & Markdown rule export synced across Cursor, Claude, and Copilot.',
-        'Live side-by-side preview comparing default output versus your taste profile.',
-        'Opinionated anti-clutter presets for editorial, luxury tech, and SaaS systems.',
-      ],
-      metrics: [
-        { label: 'Token reduction', value: '41% smaller' },
-        { label: 'Rule packs', value: '28 templates' },
-        { label: 'Teams using', value: '420+' },
-      ],
-      accentColor: '#f59e0b',
-    },
-    {
-      id: 'monolith-os',
-      title: 'Brutal Awake',
-      tagline: 'Kinetic alarm and morning ritual web app with brutalist typography.',
-      category: 'Creative Tools',
-      year: '2025',
-      role: 'Brand & Interaction',
-      timeline: '4 weeks',
-      liveUrl: 'https://example.com/brutal-awake',
-      imageAlt: 'Brutal Awake architectural typographic interface card',
-      featured: true,
-      stack: ['React', 'Web Audio API', 'CSS Grid'],
-      summary:
-        'An uncompromising minimalist desktop wake-up tool built with procedural Web Audio harmonic chimes, oversized Swiss typography, and zero snooze distractions.',
-      challenge:
-        'Most focus and alarm utilities drown users in gamification loops and muddy pastel screens right when clarity matters most.',
-      solution:
-        'Stripped the interface down to monumental tabular numerals, high-contrast daylight polarity shifts, and tactile keyboard dismissal.',
-      highlights: [
-        'Synthesized harmonic bell envelopes via native Web Audio API.',
-        'Instant dark-to-light ambient transition synchronized with dawn timing.',
-        'Offline-first PWA shell with sub-second cold boot.',
-      ],
-      metrics: [
-        { label: 'First paint', value: '0.32 sec' },
-        { label: 'Audio payload', value: '0 KB' },
-        { label: 'Daily wakes', value: '4.8k' },
-      ],
-      accentColor: '#ef4444',
     },
   ],
   experience: [

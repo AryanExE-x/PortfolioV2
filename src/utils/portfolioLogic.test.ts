@@ -37,9 +37,9 @@ test('buildSearchEntries includes Skills and excludes removed sections/editor', 
 
 test('filterSearchEntries matches project names and skill items', () => {
   const entries = buildSearchEntries(DEFAULT_PORTFOLIO_CONFIG);
-  const helmResults = filterSearchEntries(entries, 'helm');
-  assert.equal(helmResults[0]?.group, 'Case Studies');
-  assert.ok(helmResults[0]?.label.toLowerCase().includes('helm'));
+  const memoportResults = filterSearchEntries(entries, 'memoport');
+  assert.equal(memoportResults[0]?.group, 'Case Studies');
+  assert.ok(memoportResults[0]?.label.toLowerCase().includes('memoport'));
 
   const supabaseResults = filterSearchEntries(entries, 'supabase');
   assert.ok(supabaseResults.some((item) => item.group === 'Skills'));

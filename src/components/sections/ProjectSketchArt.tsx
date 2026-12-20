@@ -54,6 +54,185 @@ export function ProjectSketchArt({ project, className = '' }: ProjectSketchArtPr
 
   const renderIllustration = () => {
     switch (project.id) {
+      case 'memoport':
+        return (
+          <svg
+            viewBox="0 0 400 250"
+            className="w-full h-full overflow-visible"
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            role="img"
+            aria-label={project.imageAlt}
+          >
+            {/* Soft organic monochrome wash backdrop */}
+            <ellipse cx="200" cy="126" rx="142" ry="86" fill={wash} transform="rotate(-2 200 126)" />
+
+            {/* Left source AI chat card (hits token limit) */}
+            <path
+              d="M36 58 L142 56 L144 172 L34 174 Z"
+              fill={surface}
+              stroke={ink}
+              strokeWidth="2.2"
+            />
+            <path d="M35 78 L142 77" stroke={ink} strokeWidth="1.5" />
+            <circle cx="48" cy="68" r="2.4" fill={ink} />
+            <circle cx="57" cy="68" r="2.4" fill={muted} />
+            <text
+              x="66"
+              y="71.5"
+              fill={ink}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="8.6"
+              fontWeight="600"
+            >
+              agent A
+            </text>
+
+            {/* Message lines in Agent A */}
+            <path d="M46 94 L120 93" stroke={ink} strokeWidth="1.9" />
+            <path d="M46 105 L104 104" stroke={muted} strokeWidth="1.5" />
+            <path d="M46 121 L128 120" stroke={ink} strokeWidth="1.8" />
+            <path d="M46 132 L112 131" stroke={muted} strokeWidth="1.5" />
+
+            {/* Token limit cutoff bar */}
+            <path d="M44 148 L134 148" stroke={ink} strokeWidth="1.4" strokeDasharray="3 3" />
+            <text
+              x="47"
+              y="162"
+              fill={muted}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="8"
+            >
+              token limit
+            </text>
+
+            {/* Dashed curved handoff arcs through center bundle */}
+            <path
+              d="M144 102 Q160 88 172 94"
+              stroke={ink}
+              strokeWidth="1.6"
+              strokeDasharray="3 3"
+            />
+            <path
+              d="M230 94 Q244 88 258 102"
+              stroke={ink}
+              strokeWidth="1.6"
+              strokeDasharray="3 3"
+            />
+            <path d="M251 94 L259 102 L249 107" stroke={ink} strokeWidth="1.7" />
+
+            {/* Center portable handoff.zip memory bundle card */}
+            <path
+              d="M168 62 L234 60 L236 176 L166 178 Z"
+              fill={surface}
+              stroke={ink}
+              strokeWidth="2.4"
+            />
+            {/* Top zip tab fold */}
+            <path d="M168 82 L234 81" stroke={ink} strokeWidth="1.5" />
+            <text
+              x="175"
+              y="75"
+              fill={ink}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="7.8"
+              fontWeight="700"
+            >
+              handoff.zip
+            </text>
+
+            {/* Minimal monochrome memoport loop glyph inside top area */}
+            <path
+              d="M180 112 V98 A6 6 0 0 1 192 98 V112 M192 112 V97 A6.5 6.5 0 0 1 198.5 90.5 H214 A11 11 0 0 1 214 112.5 H203"
+              stroke={ink}
+              strokeWidth="2.8"
+            />
+
+            {/* Packed memory file pills/bars */}
+            <rect x="175" y="124" width="52" height="11" rx="2.5" fill={washSoft} stroke={ink} strokeWidth="1.1" />
+            <text x="179" y="132" fill={ink} fontFamily="JetBrains Mono, ui-monospace, monospace" fontSize="6.4">
+              MEMORY.md
+            </text>
+            <rect x="175" y="140" width="52" height="11" rx="2.5" fill={washSoft} stroke={ink} strokeWidth="1.1" />
+            <text x="179" y="148" fill={ink} fontFamily="JetBrains Mono, ui-monospace, monospace" fontSize="6.1">
+              START_HERE
+            </text>
+            <rect x="175" y="156" width="52" height="11" rx="2.5" fill={ink} stroke={ink} strokeWidth="1.1" />
+            <text x="180" y="164" fill={surface} fontFamily="JetBrains Mono, ui-monospace, monospace" fontSize="6.2" fontWeight="600">
+              memory.json
+            </text>
+
+            {/* Right destination AI agent card (continues seamlessly) */}
+            <path
+              d="M258 58 L364 56 L366 172 L256 174 Z"
+              fill={surface}
+              stroke={ink}
+              strokeWidth="2.2"
+            />
+            <path d="M257 78 L364 77" stroke={ink} strokeWidth="1.5" />
+            <circle cx="270" cy="68" r="2.4" fill={muted} />
+            <circle cx="279" cy="68" r="2.4" fill={ink} />
+            <text
+              x="288"
+              y="71.5"
+              fill={ink}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="8.6"
+              fontWeight="600"
+            >
+              agent B
+            </text>
+
+            {/* Resumed context lines + checkmark button */}
+            <path d="M268 94 L344 93" stroke={ink} strokeWidth="1.9" />
+            <path d="M268 105 L332 104" stroke={muted} strokeWidth="1.5" />
+            <path d="M268 119 L348 118" stroke={ink} strokeWidth="1.8" />
+            <path d="M268 130 L322 129" stroke={muted} strokeWidth="1.5" />
+            <rect x="268" y="144" width="84" height="18" rx="4" fill={ink} />
+            <text
+              x="280"
+              y="156"
+              fill={surface}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="8"
+              fontWeight="600"
+            >
+              continue →
+            </text>
+
+            {/* Handwritten monospace callouts */}
+            <text
+              x="36"
+              y="206"
+              fill={muted}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="10"
+            >
+              chatgpt · claude · gemini · cursor
+            </text>
+            <text
+              x="282"
+              y="206"
+              fill={ink}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="9.4"
+              opacity="0.82"
+            >
+              no secrets
+            </text>
+            <text
+              x="126"
+              y="224"
+              fill={muted}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="9.4"
+            >
+              switch ai · keep context
+            </text>
+          </svg>
+        );
+
       case 'phi-dro':
         return (
           <svg
@@ -369,275 +548,8 @@ export function ProjectSketchArt({ project, className = '' }: ProjectSketchArtPr
           </svg>
         );
 
-      case 'helm':
-        return (
-          <svg
-            viewBox="0 0 400 250"
-            className="w-full h-full overflow-visible"
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            role="img"
-            aria-label={project.imageAlt}
-          >
-            <ellipse cx="206" cy="128" rx="130" ry="86" fill={wash} transform="rotate(3 206 128)" />
-
-            {/* Sketchy Laptop workstation */}
-            <path
-              d="M52 72 L182 70 L184 156 L50 158 Z"
-              fill={surface}
-              stroke={ink}
-              strokeWidth="2.3"
-            />
-            <path d="M36 158 L198 156 L186 172 L44 173 Z" fill={surface} stroke={ink} strokeWidth="2.2" />
-            {/* Terminal lines inside laptop */}
-            <path d="M68 92 L120 91" stroke={ink} strokeWidth="2" />
-            <path d="M68 106 L154 105" stroke={muted} strokeWidth="1.7" />
-            <path d="M68 120 L138 119" stroke={muted} strokeWidth="1.7" />
-            <path d="M68 134 L162 133" stroke={ink} strokeWidth="1.5" strokeDasharray="4 4" />
-            <circle cx="62" cy="81" r="2.2" fill={ink} />
-            <circle cx="71" cy="81" r="2.2" fill={muted} />
-            <circle cx="80" cy="81" r="2.2" fill={muted} />
-
-            {/* Encrypted dashed link arc */}
-            <path
-              d="M190 98 Q232 56 276 86"
-              stroke={ink}
-              strokeWidth="1.8"
-              strokeDasharray="5 5"
-            />
-            <path d="M268 78 L277 86 L267 92" stroke={ink} strokeWidth="1.8" />
-            <text
-              x="208"
-              y="64"
-              fill={muted}
-              fontFamily="JetBrains Mono, ui-monospace, monospace"
-              fontSize="10"
-            >
-              38ms · qr
-            </text>
-
-            {/* Sketchy Titanium Smartphone */}
-            <path
-              d="M276 58 Q314 55 344 59 L342 192 Q308 196 274 192 Z"
-              fill={surface}
-              stroke={ink}
-              strokeWidth="2.4"
-            />
-            <path d="M298 66 L320 66" stroke={ink} strokeWidth="2" />
-
-            {/* Approval card inside phone */}
-            <path
-              d="M285 88 L333 88 L332 142 L284 142 Z"
-              fill={washSoft}
-              stroke={ink}
-              strokeWidth="1.8"
-            />
-            <text
-              x="291"
-              y="105"
-              fill={ink}
-              fontFamily="JetBrains Mono, ui-monospace, monospace"
-              fontSize="10"
-              fontWeight="600"
-            >
-              diff ok?
-            </text>
-            <path d="M292 117 L324 117 M292 126 L316 126" stroke={muted} strokeWidth="1.4" />
-
-            {/* Approve check button */}
-            <path
-              d="M287 154 L331 154 L331 174 L287 174 Z"
-              fill={ink}
-              stroke={ink}
-              strokeWidth="1.6"
-            />
-            <path d="M303 164 L308 169 L318 159" stroke={surface} strokeWidth="2.2" />
-
-            <text
-              x="52"
-              y="214"
-              fill={muted}
-              fontFamily="JetBrains Mono, ui-monospace, monospace"
-              fontSize="11"
-            >
-              local bridge · approve
-            </text>
-          </svg>
-        );
-
-      case 'termcute':
-        return (
-          <svg
-            viewBox="0 0 400 250"
-            className="w-full h-full overflow-visible"
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            role="img"
-            aria-label={project.imageAlt}
-          >
-            <ellipse cx="200" cy="126" rx="136" ry="86" fill={wash} transform="rotate(-2 200 126)" />
-
-            {/* Sketchy Terminal Window */}
-            <path
-              d="M54 54 L344 52 L346 188 L52 190 Z"
-              fill={surface}
-              stroke={ink}
-              strokeWidth="2.4"
-            />
-            <path d="M53 82 L344 80" stroke={ink} strokeWidth="1.8" />
-            <circle cx="72" cy="68" r="3.4" stroke={ink} strokeWidth="1.8" />
-            <circle cx="86" cy="68" r="3.4" stroke={ink} strokeWidth="1.8" />
-            <circle cx="100" cy="68" r="3.4" fill={ink} />
-            <text
-              x="162"
-              y="72"
-              fill={muted}
-              fontFamily="JetBrains Mono, ui-monospace, monospace"
-              fontSize="10.5"
-            >
-              ~/termcute
-            </text>
-
-            {/* Prompt & command */}
-            <text
-              x="72"
-              y="108"
-              fill={ink}
-              fontFamily="JetBrains Mono, ui-monospace, monospace"
-              fontSize="13"
-              fontWeight="600"
-            >
-              &gt;_ theme swap
-            </text>
-
-            {/* Crescent moon & nocturnal water ripples inside terminal */}
-            <path
-              d="M294 98 A16 16 0 1 0 306 122 A12 12 0 1 1 294 98 Z"
-              fill={washSoft}
-              stroke={ink}
-              strokeWidth="1.8"
-            />
-            <path d="M74 134 Q108 124 142 134 T210 134 T278 134 T324 132" stroke={ink} strokeWidth="1.7" />
-            <path d="M88 148 Q126 140 164 148 T242 148 T316 146" stroke={muted} strokeWidth="1.5" />
-
-            {/* Monochrome palette swatches row */}
-            <rect x="74" y="160" width="26" height="14" rx="4" fill={ink} stroke={ink} strokeWidth="1.6" />
-            <rect x="110" y="160" width="26" height="14" rx="4" fill={muted} stroke={ink} strokeWidth="1.6" />
-            <rect x="146" y="160" width="26" height="14" rx="4" fill={wash} stroke={ink} strokeWidth="1.6" />
-            <rect x="182" y="160" width="26" height="14" rx="4" fill={surface} stroke={ink} strokeWidth="1.6" />
-            <text
-              x="222"
-              y="171"
-              fill={muted}
-              fontFamily="JetBrains Mono, ui-monospace, monospace"
-              fontSize="10"
-            >
-              12 palettes
-            </text>
-
-            {/* Sparkle accent */}
-            <path d="M358 46 L358 60 M351 53 L365 53" stroke={ink} strokeWidth="1.8" />
-            <path d="M36 166 L36 176 M31 171 L41 171" stroke={muted} strokeWidth="1.6" />
-
-            <text
-              x="58"
-              y="218"
-              fill={muted}
-              fontFamily="JetBrains Mono, ui-monospace, monospace"
-              fontSize="11"
-            >
-              ansi · ghostty · kitty
-            </text>
-          </svg>
-        );
-
-      case 'tastecode':
-        return (
-          <svg
-            viewBox="0 0 400 250"
-            className="w-full h-full overflow-visible"
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            role="img"
-            aria-label={project.imageAlt}
-          >
-            <ellipse cx="200" cy="126" rx="134" ry="86" fill={wash} transform="rotate(4 200 126)" />
-
-            {/* Stacked anodized rule slabs */}
-            <path
-              d="M78 148 L210 116 L320 144 L188 178 Z"
-              fill={washSoft}
-              stroke={ink}
-              strokeWidth="2.1"
-            />
-            <path
-              d="M78 126 L210 94 L320 122 L188 156 Z"
-              fill={surface}
-              stroke={ink}
-              strokeWidth="2.1"
-            />
-            <path
-              d="M78 102 L210 70 L320 98 L188 132 Z"
-              fill={surface}
-              stroke={ink}
-              strokeWidth="2.5"
-            />
-
-            {/* Connecting vertical slab thickness lines */}
-            <path d="M78 102 L78 158 M188 132 L188 188 M320 98 L320 154" stroke={ink} strokeWidth="2.1" />
-            <path d="M78 158 L188 188 L320 154" stroke={ink} strokeWidth="2.1" />
-
-            {/* Code bracket glyph etched on top slab */}
-            <text
-              x="166"
-              y="108"
-              fill={ink}
-              fontFamily="JetBrains Mono, ui-monospace, monospace"
-              fontSize="24"
-              fontWeight="700"
-            >
-              {'{ }'}
-            </text>
-
-            {/* Small floating spec tag & arrow */}
-            <path
-              d="M62 56 L142 54 L142 80 L62 82 Z"
-              fill={surface}
-              stroke={ink}
-              strokeWidth="1.8"
-              transform="rotate(-4 102 68)"
-            />
-            <text
-              x="71"
-              y="72"
-              fill={ink}
-              fontFamily="JetBrains Mono, ui-monospace, monospace"
-              fontSize="10"
-              transform="rotate(-4 102 68)"
-            >
-              rules.json
-            </text>
-
-            {/* Ruler tick marks on right */}
-            <path d="M338 80 L356 80 M344 92 L356 92 M338 104 L356 104 M344 116 L356 116 M338 128 L356 128" stroke={muted} strokeWidth="1.5" />
-
-            <text
-              x="80"
-              y="220"
-              fill={muted}
-              fontFamily="JetBrains Mono, ui-monospace, monospace"
-              fontSize="11"
-            >
-              ast rules · -41% tokens
-            </text>
-          </svg>
-        );
-
       default:
-        // Brutal Awake & any future custom projects
+        // Neutral placeholder schematic for future custom projects
         return (
           <svg
             viewBox="0 0 400 250"
@@ -648,45 +560,19 @@ export function ProjectSketchArt({ project, className = '' }: ProjectSketchArtPr
             role="img"
             aria-label={project.imageAlt}
           >
-            <ellipse cx="200" cy="126" rx="126" ry="84" fill={wash} />
-
-            {/* Radiating chime rings */}
-            <path d="M84 82 Q64 124 84 168" stroke={muted} strokeWidth="1.6" strokeDasharray="3 5" />
-            <path d="M316 82 Q336 124 316 168" stroke={muted} strokeWidth="1.6" strokeDasharray="3 5" />
-            <path d="M68 68 Q40 124 68 182" stroke={ink} strokeWidth="1.5" opacity="0.45" />
-            <path d="M332 68 Q360 124 332 182" stroke={ink} strokeWidth="1.5" opacity="0.45" />
-
-            {/* Brutalist clock frame */}
+            <ellipse cx="200" cy="126" rx="124" ry="82" fill={wash} />
             <path
-              d="M110 74 L292 72 L294 176 L108 178 Z"
+              d="M92 66 L308 64 L310 182 L90 184 Z"
               fill={surface}
               stroke={ink}
-              strokeWidth="2.6"
+              strokeWidth="2.2"
             />
-            <text
-              x="132"
-              y="140"
-              fill={ink}
-              fontFamily="JetBrains Mono, ui-monospace, monospace"
-              fontSize="44"
-              fontWeight="700"
-              letterSpacing="-2"
-            >
-              06:00
-            </text>
-            <path d="M132 156 L268 156" stroke={ink} strokeWidth="1.6" strokeDasharray="6 4" />
-            <path d="M174 58 L226 58" stroke={ink} strokeWidth="2.6" />
-            <path d="M138 178 L126 196 M262 178 L274 196" stroke={ink} strokeWidth="2.6" />
-
-            <text
-              x="126"
-              y="222"
-              fill={muted}
-              fontFamily="JetBrains Mono, ui-monospace, monospace"
-              fontSize="11"
-            >
-              web audio · 0 kb payload
-            </text>
+            <path d="M91 92 L309 90" stroke={ink} strokeWidth="1.6" />
+            <circle cx="110" cy="79" r="3" fill={ink} />
+            <circle cx="122" cy="79" r="3" fill={muted} />
+            <path d="M114 118 L216 118" stroke={ink} strokeWidth="2.2" />
+            <path d="M114 136 L278 136" stroke={muted} strokeWidth="1.8" />
+            <path d="M114 152 L248 152" stroke={muted} strokeWidth="1.8" strokeDasharray="5 5" />
           </svg>
         );
     }

@@ -96,6 +96,23 @@ function ModalShell({
   );
 }
 
+function MetricValue({ value }: { value: string }) {
+  const parts = value.split(/(\s[→+/]\s)/g);
+  return (
+    <>
+      {parts.map((part, idx) =>
+        /^\s[→+/]\s$/.test(part) ? (
+          <span key={idx} className="font-normal opacity-45">
+            {part}
+          </span>
+        ) : (
+          <span key={idx}>{part}</span>
+        )
+      )}
+    </>
+  );
+}
+
 export function CaseStudyModal({
   project,
   allProjects,
@@ -150,24 +167,42 @@ export function CaseStudyModal({
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {project.metrics.map((metric) => (
-            <div
-              key={metric.label}
-              className="pb-4 border-b"
-              style={{ borderColor: 'var(--border-hairline)' }}
-            >
-              <p className="text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
-                {metric.label}
-              </p>
-              <p
-                className="mt-1 font-display text-[22px] font-semibold font-mono-tabular tracking-tight"
-                style={{ color: 'var(--text-primary)' }}
+        <div className="case-spec-strip overflow-hidden">
+          <span className="case-spec-tick top-2 left-2 border-t border-l rounded-tl-[2px]" aria-hidden="true" />
+          <span className="case-spec-tick top-2 right-2 border-t border-r rounded-tr-[2px]" aria-hidden="true" />
+          <span className="case-spec-tick bottom-2 left-2 border-b border-l rounded-bl-[2px]" aria-hidden="true" />
+          <span className="case-spec-tick bottom-2 right-2 border-b border-r rounded-br-[2px]" aria-hidden="true" />
+
+          <dl className="grid grid-cols-1 sm:grid-cols-3">
+            {project.metrics.map((metric, idx) => (
+              <div
+                key={metric.label}
+                className="case-spec-cell px-5 py-4 sm:py-[18px] flex flex-col justify-between gap-2.5"
               >
-                {metric.value}
-              </p>
-            </div>
-          ))}
+                <dt className="flex items-baseline justify-between gap-3">
+                  <span
+                    className="text-[12px] font-medium leading-none tracking-[0.01em]"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    {metric.label}
+                  </span>
+                  <span
+                    className="font-mono-tabular text-[11px] leading-none opacity-45"
+                    style={{ color: 'var(--text-muted)' }}
+                    aria-hidden="true"
+                  >
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                </dt>
+                <dd
+                  className="font-display text-[17.5px] sm:text-[18.5px] font-semibold tracking-[-0.01em] leading-[1.2] tabular-nums"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  <MetricValue value={metric.value} />
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
         <div className="space-y-6 text-[15px] leading-[1.7]" style={{ color: 'var(--text-secondary)' }}>
@@ -285,9 +320,38 @@ export function ProjectsArchiveModal({
         })}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-3">
         {filtered.map((project) => (
           <article key={project.id} className="sketchy-card group flex flex-col p-3.5">
+            {project.id === 'memoport' && (
+              <div
+                className="pointer-events-none absolute -top-5 -left-2 z-20 inline-flex flex-col items-center -rotate-[11deg] select-none"
+                aria-label="Top project"
+              >
+                <svg
+                  viewBox="0 0 100 84"
+                  className="w-[30px] h-[25px] drop-shadow-[0_3px_8px_rgba(245,158,11,0.4)]"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path d="M14 68 L10 30 L32 45 L50 18 L68 45 L90 30 L86 68 Z" fill="#FCD34D" />
+                  <path d="M14 68 L10 30 L21 37 L24 68 Z" fill="#FDE68A" opacity="0.85" />
+                  <path d="M32 45 L50 18 L43 44 L34 50 Z" fill="#FDE68A" opacity="0.7" />
+                  <path d="M86 68 L90 30 L79 37 L76 68 Z" fill="#D97706" opacity="0.28" />
+                  <rect x="9" y="64" width="82" height="16" rx="8" fill="#F59E0B" />
+                  <path d="M17 64 H32 C26 64 22 68 22 72 C22 75 24 78 27 80 H17 A8 8 0 0 1 17 64 Z" fill="#FBBF24" opacity="0.85" />
+                  <circle cx="10" cy="27" r="10.5" fill="#FFA000" />
+                  <path d="M5.2 26.5 A5.8 5.8 0 0 1 10.6 20.8" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" />
+                  <circle cx="50" cy="12" r="11" fill="#FFA000" />
+                  <path d="M45 11.4 A6 6 0 0 1 50.8 5.4" stroke="#FFFFFF" strokeWidth="3.4" strokeLinecap="round" />
+                  <circle cx="90" cy="27" r="10.5" fill="#FFA000" />
+                  <path d="M85.2 26.5 A5.8 5.8 0 0 1 90.6 20.8" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" />
+                </svg>
+                <span className="-mt-[1px] inline-flex items-center px-1.5 py-[2px] rounded-[5px] border border-amber-500/50 dark:border-amber-400/55 bg-amber-50 dark:bg-[#191408] text-amber-700 dark:text-amber-300 font-mono-tabular text-[9px] font-bold tracking-[0.1em] leading-none uppercase">
+                  TOP
+                </span>
+              </div>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -298,11 +362,33 @@ export function ProjectsArchiveModal({
             >
               <ProjectSketchArt project={project} />
             </button>
-            <div className="mt-3 flex items-baseline justify-between gap-2 px-0.5">
-              <h3 className="font-display text-[16px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                {project.title}
+            <div className="mt-3 flex items-center justify-between gap-2 px-0.5">
+              <h3
+                className="font-display text-[16px] font-semibold flex items-center gap-1.5 min-w-0"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                {project.liveUrl && !project.liveUrl.includes('example.com') ? (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 hover:opacity-80 min-w-0"
+                  >
+                    <span
+                      className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 shadow-[0_0_8px_rgba(16,185,129,0.65)]"
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{project.title}</span>
+                    <span className="inline-flex items-center gap-0.5 px-1.5 py-[3px] rounded-[5px] border border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 font-mono-tabular text-[9.5px] font-semibold tracking-[0.06em] leading-none uppercase shrink-0">
+                      <span>LIVE</span>
+                      <ArrowUpRight className="w-2.5 h-2.5 stroke-[2.2]" aria-hidden="true" />
+                    </span>
+                  </a>
+                ) : (
+                  <span className="truncate">{project.title}</span>
+                )}
               </h3>
-              <span className="text-[12px] font-mono-tabular" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[12px] font-mono-tabular shrink-0" style={{ color: 'var(--text-muted)' }}>
                 {project.category} · {project.year}
               </span>
             </div>
@@ -330,7 +416,7 @@ function ClassicResumeDocument({
   className?: string;
 }) {
   const linkedinUrl =
-    config.socials.find((s) => s.id === 'linkedin')?.url || 'https://www.linkedin.com/';
+    config.socials.find((s) => s.id === 'linkedin')?.url || 'https://www.linkedin.com/in/iamaryanp';
   const githubUrl =
     config.socials.find((s) => s.id === 'github')?.url || 'https://github.com/AryanExE-x';
   const portfolioUrl = 'https://aryannn.vercel.app';
