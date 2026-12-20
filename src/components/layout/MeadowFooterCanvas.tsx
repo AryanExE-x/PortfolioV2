@@ -367,7 +367,9 @@ export function MeadowFooterCanvas({ theme }: MeadowFooterCanvasProps) {
       }
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
-      renderFrame(dt);
+      if (!document.documentElement.classList.contains('vt-active')) {
+        renderFrame(dt);
+      }
       rafId = window.requestAnimationFrame(tick);
     };
 

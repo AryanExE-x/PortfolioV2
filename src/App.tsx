@@ -52,7 +52,9 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(loadInitialTheme);
   const themeRef = useRef<ThemeMode>(theme);
   const activeTransitionRef = useRef<{ skipTransition?: () => void } | null>(null);
-  const activeVeilRef = useRef<{ el: HTMLDivElement; timer: number } | null>(null);
+  const activeAnimRef = useRef<Animation | null>(null);
+  const activeRippleRef = useRef<{ el: HTMLDivElement; timer: number } | null>(null);
+  const vtIdRef = useRef(0);
   themeRef.current = theme;
 
   // Smooth scrolling across wheel & anchor navigation
@@ -105,11 +107,19 @@ export default function App() {
 
   useEffect(() => {
     return () => {
-      if (activeVeilRef.current) {
-        window.clearTimeout(activeVeilRef.current.timer);
-        activeVeilRef.current.el.remove();
-        activeVeilRef.current = null;
+      vtIdRef.current += 1;
+      document.documentElement.classList.remove('vt-active');
+      if (activeRippleRef.current) {
+        window.clearTimeout(activeRippleRef.current.timer);
+        activeRippleRef.current.el.remove();
+        activeRippleRef.current = null;
       }
+      try {
+        activeAnimRef.current?.cancel();
+      } catch {
+        // ignore
+      }
+      activeAnimRef.current = null;
       try {
         activeTransitionRef.current?.skipTransition?.();
       } catch {
@@ -124,20 +134,33 @@ export default function App() {
     const next: ThemeMode = previous === 'dark' ? 'light' : 'dark';
     themeRef.current = next;
     const root = document.documentElement;
+    const myId = ++vtIdRef.current;
 
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isTouchOrMobile =
+    const isMobileViewport =
       typeof window !== 'undefined' &&
       (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768);
 
-    // Clear any in-flight mobile veil or desktop view transition so rapid taps never drop or lag
-    if (activeVeilRef.current) {
-      window.clearTimeout(activeVeilRef.current.timer);
-      activeVeilRef.current.el.remove();
-      activeVeilRef.current = null;
+    // Cleanly cancel any in-flight animation, fallback ripple, or View Transition
+    if (activeRippleRef.current) {
+      window.clearTimeout(activeRippleRef.current.timer);
+      activeRippleRef.current.el.remove();
+      activeRippleRef.current = null;
     }
+    try {
+      activeAnimRef.current?.cancel();
+    } catch {
+      // ignore
+    }
+    activeAnimRef.current = null;
+    try {
+      activeTransitionRef.current?.skipTransition?.();
+    } catch {
+      // ignore
+    }
+    activeTransitionRef.current = null;
 
     const applyDomAndState = (sync: boolean) => {
       root.classList.toggle('dark', next === 'dark');
@@ -152,41 +175,19 @@ export default function App() {
 
     const doc = document as Document & {
       startViewTransition?: (updateCallback: () => void) => {
+        ready: Promise<void>;
         finished: Promise<void>;
         skipTransition?: () => void;
       };
     };
 
     if (prefersReduced) {
+      root.classList.remove('vt-active');
       applyDomAndState(false);
       return;
     }
 
-    // Mobile/touch fast path: single GPU-composited fade veil over instant theme flip (zero snapshot lag)
-    if (isTouchOrMobile || !doc.startViewTransition) {
-      const veil = document.createElement('div');
-      veil.className = 'theme-veil';
-      veil.setAttribute('aria-hidden', 'true');
-      veil.style.backgroundColor = previous === 'dark' ? '#08090c' : '#fafbfc';
-      document.body.appendChild(veil);
-      applyDomAndState(false);
-      const timer = window.setTimeout(() => {
-        veil.remove();
-        if (activeVeilRef.current?.el === veil) {
-          activeVeilRef.current = null;
-        }
-      }, 280);
-      activeVeilRef.current = { el: veil, timer };
-      return;
-    }
-
-    // Desktop fine-pointer circular View Transition (cancel-safe for rapid clicks)
-    try {
-      activeTransitionRef.current?.skipTransition?.();
-    } catch {
-      // ignore
-    }
-
+    // Resolve exact circular reveal origin (center of theme toggle button by default)
     let x = origin?.x;
     let y = origin?.y;
     if (x === undefined || y === undefined) {
@@ -201,24 +202,94 @@ export default function App() {
       }
     }
 
-    root.style.setProperty('--vt-x', `${x}px`);
-    root.style.setProperty('--vt-y', `${y}px`);
+    const endRadius = Math.ceil(
+      Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      )
+    );
+    const duration = isMobileViewport ? 440 : 520;
+    const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+    // Fallback circular GPU ripple only for legacy browsers lacking startViewTransition
+    if (!doc.startViewTransition) {
+      root.classList.remove('vt-active');
+      const ripple = document.createElement('div');
+      ripple.className = 'theme-circle-ripple';
+      ripple.setAttribute('aria-hidden', 'true');
+      const size = endRadius * 2;
+      ripple.style.width = `${size}px`;
+      ripple.style.height = `${size}px`;
+      ripple.style.left = `${x - endRadius}px`;
+      ripple.style.top = `${y - endRadius}px`;
+      ripple.style.backgroundColor = next === 'dark' ? '#08090c' : '#fafbfc';
+      document.body.appendChild(ripple);
+      applyDomAndState(false);
+
+      const anim = ripple.animate(
+        [
+          { transform: 'scale(0) translateZ(0)', opacity: 0.92 },
+          { transform: 'scale(1) translateZ(0)', opacity: 0 },
+        ],
+        { duration: 420, easing, fill: 'forwards' }
+      );
+      activeAnimRef.current = anim;
+
+      const timer = window.setTimeout(() => {
+        ripple.remove();
+        if (activeRippleRef.current?.el === ripple) activeRippleRef.current = null;
+        if (activeAnimRef.current === anim) activeAnimRef.current = null;
+      }, 460);
+      activeRippleRef.current = { el: ripple, timer };
+      return;
+    }
+
+    // Unified circular View Transition reveal for BOTH mobile and desktop:
+    // Freeze non-essential transitions, SVG-filter repaints, and background canvas loops
+    // so 100% of GPU compositor bandwidth drives the silky circular reveal.
+    root.classList.add('vt-active');
 
     try {
       const transition = doc.startViewTransition(() => {
         applyDomAndState(true);
       });
       activeTransitionRef.current = transition;
+
+      transition.ready
+        .then(() => {
+          if (vtIdRef.current !== myId) return;
+          const anim = root.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration,
+              easing,
+              pseudoElement: '::view-transition-new(root)',
+              fill: 'both',
+            }
+          );
+          activeAnimRef.current = anim;
+        })
+        .catch(() => {
+          // ignore aborted transitions from rapid clicks
+        });
+
       transition.finished
         .catch(() => {
           // ignore aborted transitions from rapid clicks
         })
         .finally(() => {
-          if (activeTransitionRef.current === transition) {
-            activeTransitionRef.current = null;
-          }
+          if (vtIdRef.current !== myId) return;
+          root.classList.remove('vt-active');
+          activeTransitionRef.current = null;
+          activeAnimRef.current = null;
         });
     } catch {
+      root.classList.remove('vt-active');
       applyDomAndState(false);
     }
   }, []);
@@ -334,7 +405,7 @@ export default function App() {
             style={{ borderColor: 'var(--border-hairline)' }}
           />
 
-          <CodingActivitySection theme={theme} />
+          <CodingActivitySection />
 
           <div
             className="mx-5 sm:mx-10 border-t"

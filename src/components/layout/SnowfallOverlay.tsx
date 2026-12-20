@@ -28,6 +28,10 @@ export function SnowfallOverlay({ theme }: SnowfallOverlayProps) {
 
   useLayoutEffect(() => {
     themeRef.current = theme;
+    if (document.documentElement.classList.contains('vt-active')) {
+      colorMixRef.current = theme === 'dark' ? 1 : 0;
+      renderOnceRef.current?.();
+    }
   }, [theme]);
 
   useEffect(() => {
@@ -98,20 +102,22 @@ export function SnowfallOverlay({ theme }: SnowfallOverlayProps) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      const targetMix = themeRef.current === 'dark' ? 1 : 0;
-      colorMixRef.current += (targetMix - colorMixRef.current) * Math.min(1, dt * 4.5);
+      if (!document.documentElement.classList.contains('vt-active')) {
+        const targetMix = themeRef.current === 'dark' ? 1 : 0;
+        colorMixRef.current += (targetMix - colorMixRef.current) * Math.min(1, dt * 4.5);
 
-      for (let i = 0; i < flakes.length; i++) {
-        const f = flakes[i];
-        f.y += f.speedY * dt;
-        f.driftPhase += f.driftSpeed * dt;
-        if (f.y > height + 8) {
-          f.y = -8;
-          f.x = Math.random() * width;
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.y += f.speedY * dt;
+          f.driftPhase += f.driftSpeed * dt;
+          if (f.y > height + 8) {
+            f.y = -8;
+            f.x = Math.random() * width;
+          }
         }
-      }
 
-      drawBatch(colorMixRef.current);
+        drawBatch(colorMixRef.current);
+      }
       rafId = window.requestAnimationFrame(animate);
     };
 

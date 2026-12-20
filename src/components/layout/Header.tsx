@@ -229,12 +229,11 @@ export function Header({
             type="button"
             data-theme-toggle="true"
             onClick={(e) => {
-              if (e.clientX !== 0 || e.clientY !== 0) {
-                onToggleTheme({ x: e.clientX, y: e.clientY });
-              } else {
-                const rect = e.currentTarget.getBoundingClientRect();
-                onToggleTheme({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
-              }
+              const rect = e.currentTarget.getBoundingClientRect();
+              onToggleTheme({
+                x: rect.left + rect.width / 2,
+                y: rect.top + rect.height / 2,
+              });
             }}
             className="relative inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-[border-color,transform] duration-150 active:scale-92 touch-manipulation select-none cursor-pointer shrink-0 hover:border-[var(--border-strong)]"
             style={{

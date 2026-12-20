@@ -1,6 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import type { ThemeMode } from '../../types/portfolio';
 import {
   GITHUB_USERNAME,
   INITIAL_GITHUB_ACTIVITY,
@@ -18,16 +17,10 @@ import {
   groupContributionsByWeek,
 } from '../../utils/activityHelpers';
 
-interface CodingActivitySectionProps {
-  theme: ThemeMode;
-}
-
-const DARK_EMPTY = '#16181f';
-const LIGHT_EMPTY = '#eef1f6';
 const LEGEND_COUNTS = [0, 2, 4, 7, 20] as const;
 
-function getContributionTileColor(count: number, theme: ThemeMode): string {
-  if (count <= 0) return theme === 'dark' ? DARK_EMPTY : LIGHT_EMPTY;
+function getContributionTileColor(count: number): string {
+  if (count <= 0) return 'var(--gh-empty)';
 
   let alpha: number;
   if (count <= 3) {
@@ -37,11 +30,10 @@ function getContributionTileColor(count: number, theme: ThemeMode): string {
     alpha = Math.min(1, 0.48 + 0.52 * (1 - Math.exp(-(count - 3) / 7)));
   }
 
-  const rgb = theme === 'dark' ? '244, 246, 250' : '15, 23, 42';
-  return `rgba(${rgb}, ${alpha.toFixed(3)})`;
+  return `rgba(var(--gh-rgb), ${alpha.toFixed(3)})`;
 }
 
-export function CodingActivitySection({ theme }: CodingActivitySectionProps) {
+export const CodingActivitySection = memo(function CodingActivitySection() {
   const [github, setGithub] = useState<GitHubActivityData>(INITIAL_GITHUB_ACTIVITY);
   const [leetcode, setLeetcode] = useState<LeetCodeStatsData>(INITIAL_LEETCODE_STATS);
   const [hoveredDay, setHoveredDay] = useState<GitHubDay | null>(null);
@@ -276,12 +268,8 @@ export function CodingActivitySection({ theme }: CodingActivitySectionProps) {
                         title={`${day.count} ${day.count === 1 ? 'contribution' : 'contributions'} on ${formatReadableDate(day.date)}`}
                         className="block w-full aspect-square rounded-[2.5px]"
                         style={{
-                          backgroundColor: getContributionTileColor(day.count, theme),
-                          boxShadow: isHovered
-                            ? theme === 'dark'
-                              ? '0 0 0 1px rgba(255,255,255,0.75)'
-                              : '0 0 0 1px rgba(15,23,42,0.55)'
-                            : undefined,
+                          backgroundColor: getContributionTileColor(day.count),
+                          boxShadow: isHovered ? 'var(--gh-hover-ring)' : undefined,
                         }}
                       />
                     );
@@ -312,7 +300,7 @@ export function CodingActivitySection({ theme }: CodingActivitySectionProps) {
               <span
                 key={`legend-${idx}`}
                 className="w-2.5 h-2.5 rounded-[2.5px] inline-block"
-                style={{ backgroundColor: getContributionTileColor(sampleCount, theme) }}
+                style={{ backgroundColor: getContributionTileColor(sampleCount) }}
                 aria-hidden="true"
               />
             ))}
@@ -338,7 +326,7 @@ export function CodingActivitySection({ theme }: CodingActivitySectionProps) {
         <div
           className="rounded-2xl border p-5 sm:p-7"
           style={{
-            backgroundColor: theme === 'dark' ? '#090a0d' : '#f8f9fc',
+            backgroundColor: 'var(--lc-card-bg)',
             borderColor: 'var(--border-hairline)',
           }}
         >
@@ -412,14 +400,14 @@ export function CodingActivitySection({ theme }: CodingActivitySectionProps) {
                   <div
                     className="h-[5px] w-full rounded-full overflow-hidden"
                     style={{
-                      backgroundColor: theme === 'dark' ? '#1c1f26' : '#e2e6ee',
+                      backgroundColor: 'var(--lc-track-bg)',
                     }}
                   >
                     <div
-                      className="h-full rounded-full transition-all duration-500"
+                      className="h-full rounded-full transition-[width] duration-500"
                       style={{
                         width: `${Math.max(pct, d.solved > 0 ? 1.5 : 0)}%`,
-                        backgroundColor: theme === 'dark' ? '#f3f4f6' : '#111827',
+                        backgroundColor: 'var(--lc-ink)',
                       }}
                     />
                   </div>
@@ -448,28 +436,32 @@ export function CodingActivitySection({ theme }: CodingActivitySectionProps) {
                 aria-label={`LeetCode submission progress graph for ${leetcode.username}`}
               >
                 <defs>
-                  <linearGradient id={`lcAreaGrad-${theme}`} x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id="lcAreaGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop
                       offset="0%"
-                      stopColor={theme === 'dark' ? '#f3f4f6' : '#0f172a'}
-                      stopOpacity={theme === 'dark' ? 0.16 : 0.12}
+                      style={{
+                        stopColor: 'var(--lc-grad-stop)',
+                        stopOpacity: 'var(--lc-grad-opacity)',
+                      }}
                     />
                     <stop
                       offset="100%"
-                      stopColor={theme === 'dark' ? '#f3f4f6' : '#0f172a'}
-                      stopOpacity={0.01}
+                      style={{
+                        stopColor: 'var(--lc-grad-stop)',
+                        stopOpacity: 0.01,
+                      }}
                     />
                   </linearGradient>
                 </defs>
 
                 {graph.areaPath && (
-                  <path d={graph.areaPath} fill={`url(#lcAreaGrad-${theme})`} />
+                  <path d={graph.areaPath} fill="url(#lcAreaGrad)" />
                 )}
                 {graph.linePath && (
                   <path
                     d={graph.linePath}
                     fill="none"
-                    stroke={theme === 'dark' ? '#e5e7eb' : '#111827'}
+                    style={{ stroke: 'var(--lc-stroke)' }}
                     strokeWidth="1.6"
                     strokeLinejoin="round"
                     strokeLinecap="round"
@@ -497,8 +489,10 @@ export function CodingActivitySection({ theme }: CodingActivitySectionProps) {
                     cx={activePoint.coord.x}
                     cy={activePoint.coord.y}
                     r="4.2"
-                    fill={theme === 'dark' ? '#f8fafc' : '#0f172a'}
-                    stroke={theme === 'dark' ? '#090a0d' : '#f8f9fc'}
+                    style={{
+                      fill: 'var(--lc-dot)',
+                      stroke: 'var(--lc-card-bg)',
+                    }}
                     strokeWidth="1.8"
                   />
                 )}
@@ -522,4 +516,4 @@ export function CodingActivitySection({ theme }: CodingActivitySectionProps) {
       </section>
     </>
   );
-}
+});
