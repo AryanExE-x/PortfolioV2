@@ -157,6 +157,20 @@ export function ProjectsSection({
                       <ArrowUpRight className="w-3.5 h-3.5 opacity-60 shrink-0" />
                     )}
                   </a>
+                ) : project.repoUrl ? (
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 transition-opacity hover:opacity-80 min-w-0"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    <span className="truncate">{project.title}</span>
+                    <span className="inline-flex items-center gap-1 px-1.5 py-[3px] rounded-[5px] border border-amber-500/45 bg-amber-500/12 text-amber-700 dark:text-amber-300 font-mono-tabular text-[10px] font-semibold tracking-[0.06em] leading-none uppercase shrink-0">
+                      <span>REPO</span>
+                      <ArrowUpRight className="w-2.5 h-2.5 stroke-[2.2]" aria-hidden="true" />
+                    </span>
+                  </a>
                 ) : (
                   <button
                     type="button"

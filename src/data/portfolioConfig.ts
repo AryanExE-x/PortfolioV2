@@ -213,6 +213,7 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
       role: 'Systems Architecture & UI',
       timeline: '5-Layer Platform',
       liveUrl: '',
+      repoUrl: 'https://github.com/AryanExE-x/RescueGrid',
       imageAlt: 'RescueGrid 12x12 emergency dispatch grid showing incidents, responders, dashed routes, and evacuation shelters',
       featured: true,
       stack: ['Java', 'JavaFX', 'Async Engine', 'RBAC', 'Grid Routing', 'Automated QA'],

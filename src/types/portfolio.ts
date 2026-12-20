@@ -26,6 +26,7 @@ export interface ProjectItem {
   role: string;
   timeline: string;
   liveUrl: string;
+  repoUrl?: string;
   imageUrl?: string;
   imageAlt: string;
   featured: boolean;

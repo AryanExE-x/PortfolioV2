@@ -153,17 +153,45 @@ export function CaseStudyModal({
               Role: {project.role} <span aria-hidden="true">·</span> {project.stack.join(' / ')}
             </p>
           </div>
-          {project.liveUrl && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full text-[13.5px] font-medium whitespace-nowrap"
-              style={{ backgroundColor: 'var(--text-primary)', color: 'var(--bg-canvas)' }}
-            >
-              <span>Visit live site</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
+          {(project.liveUrl || project.repoUrl) && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full text-[13.5px] font-medium whitespace-nowrap transition-opacity hover:opacity-90"
+                  style={{ backgroundColor: 'var(--text-primary)', color: 'var(--bg-canvas)' }}
+                >
+                  <span>Visit live site</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+              )}
+              {project.repoUrl && (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-1.5 h-10 px-5 rounded-full text-[13.5px] font-medium whitespace-nowrap transition-opacity hover:opacity-90 ${project.liveUrl ? 'border' : ''}`}
+                  style={
+                    project.liveUrl
+                      ? {
+                          backgroundColor: 'var(--bg-surface)',
+                          borderColor: 'var(--border-strong)',
+                          color: 'var(--text-primary)',
+                        }
+                      : {
+                          backgroundColor: 'var(--text-primary)',
+                          color: 'var(--bg-canvas)',
+                        }
+                  }
+                >
+                  <Github className="w-4 h-4" aria-hidden="true" />
+                  <span>Visit repo</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+              )}
+            </div>
           )}
         </div>
 
@@ -384,6 +412,19 @@ export function ProjectsArchiveModal({
                       <ArrowUpRight className="w-2.5 h-2.5 stroke-[2.2]" aria-hidden="true" />
                     </span>
                   </a>
+                ) : project.repoUrl ? (
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 hover:opacity-80 min-w-0"
+                  >
+                    <span className="truncate">{project.title}</span>
+                    <span className="inline-flex items-center gap-0.5 px-1.5 py-[3px] rounded-[5px] border border-amber-500/45 bg-amber-500/12 text-amber-700 dark:text-amber-300 font-mono-tabular text-[9.5px] font-semibold tracking-[0.06em] leading-none uppercase shrink-0">
+                      <span>REPO</span>
+                      <ArrowUpRight className="w-2.5 h-2.5 stroke-[2.2]" aria-hidden="true" />
+                    </span>
+                  </a>
                 ) : (
                   <span className="truncate">{project.title}</span>
                 )}
@@ -543,7 +584,21 @@ function ClassicResumeDocument({
                   <span className="font-bold">{project.category}</span>
                 </p>
                 <div className="flex items-center gap-[4pt] text-[8.9pt] leading-[1.18] text-[#000000] whitespace-nowrap">
-                  {hasRealLiveUrl ? (
+                  {project.repoUrl && (
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      GitHub
+                    </a>
+                  )}
+                  {project.repoUrl && hasRealLiveUrl && (
+                    <span className="select-none" aria-hidden="true">
+                      |
+                    </span>
+                  )}
+                  {hasRealLiveUrl && (
                     <a
                       href={project.liveUrl}
                       target="_blank"
@@ -551,7 +606,8 @@ function ClassicResumeDocument({
                     >
                       Live
                     </a>
-                  ) : (
+                  )}
+                  {!project.repoUrl && !hasRealLiveUrl && (
                     <span className="font-normal">{project.year}</span>
                   )}
                 </div>
