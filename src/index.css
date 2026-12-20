@@ -457,6 +457,32 @@ html {
   animation: popover-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Classic LaTeX / academic serif resume typography shared by preview & print */
+.resume-latex-sheet {
+  background-color: #ffffff;
+  color: #000000;
+  font-family: "STIX Two Text", "Latin Modern Roman", "EB Garamond", "Times New Roman", Times, serif;
+  font-feature-settings: "kern" 1, "liga" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+.resume-latex-sheet a {
+  color: #000000;
+  text-decoration: underline;
+  text-decoration-thickness: 0.6pt;
+  text-underline-offset: 1.4pt;
+}
+
+.resume-latex-heading {
+  font-variant-caps: small-caps;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #000000;
+  border-bottom: 0.7pt solid #000000;
+  line-height: 1.15;
+  padding-bottom: 1.5pt;
+}
+
 /* Print-only 1-page resume container (hidden on screen) */
 .print-only-resume {
   display: none;
@@ -485,9 +511,9 @@ html {
     width: 210mm !important;
     height: 297mm !important;
     overflow: hidden !important;
-    background-color: #f6f2e9 !important;
-    color: #161614 !important;
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    font-family: "STIX Two Text", "Latin Modern Roman", "EB Garamond", "Times New Roman", Times, serif !important;
   }
 
   .no-print {
@@ -495,35 +521,35 @@ html {
   }
 
   .print-only-resume {
-    display: flex !important;
-    align-items: stretch !important;
-    justify-content: stretch !important;
+    display: block !important;
     width: 210mm !important;
     height: 297mm !important;
     max-height: 297mm !important;
-    padding: 8mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
     box-sizing: border-box !important;
     overflow: hidden !important;
-    background-color: #f6f2e9 !important;
-    color: #161614 !important;
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
     page-break-after: avoid !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
   }
 
   .print-resume-frame {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-    width: 100% !important;
-    height: 100% !important;
-    padding: 11mm 12mm !important;
+    display: block !important;
+    width: 210mm !important;
+    min-height: 297mm !important;
+    padding: 9.5mm 12.5mm 10mm 12.5mm !important;
     box-sizing: border-box !important;
-    background-color: #fbf9f4 !important;
-    color: #161614 !important;
-    border: 1px solid rgba(22, 22, 20, 0.28) !important;
-    box-shadow: 0 10px 28px rgba(22, 22, 20, 0.14), 0 2px 6px rgba(22, 22, 20, 0.08) !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .resume-latex-sheet a::after {
+    content: none !important;
   }
 
   .print-section {

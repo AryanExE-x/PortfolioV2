@@ -3,6 +3,11 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Github,
+  Globe,
+  Linkedin,
+  Mail,
+  MapPin,
   Printer,
   X,
 } from 'lucide-react';
@@ -312,200 +317,225 @@ export function ProjectsArchiveModal({
 }
 
 /**
- * Single-page A4 minimalistic resume rendered exclusively during Print / Save PDF.
- * Always prints in a warm light beige/cream theme using JetBrains Mono and a shadowed outer border,
+ * Shared classic black-on-white LaTeX / academic serif 1-page resume layout
+ * matching the attached reference PDF: centered name + icon contact row,
+ * small-caps section headings with full-width horizontal rules, bold/italic
+ * two-column entries, tight disc bullets, and clean category skill rows.
+ */
+function ClassicResumeDocument({
+  config,
+  className = '',
+}: {
+  config: PortfolioConfig;
+  className?: string;
+}) {
+  const linkedinUrl =
+    config.socials.find((s) => s.id === 'linkedin')?.url || 'https://www.linkedin.com/';
+  const githubUrl =
+    config.socials.find((s) => s.id === 'github')?.url || 'https://github.com/AryanExE-x';
+  const portfolioUrl = 'https://aryannn.vercel.app';
+  const formattedLocation = config.location.replace(/\s*·\s*/g, ', ');
+
+  const resumeProjects = config.projects.slice(0, 4).map((project, idx) => {
+    const hasRealLiveUrl =
+      Boolean(project.liveUrl) && !project.liveUrl.includes('example.com');
+    const bulletLimit = idx < 2 ? 3 : 2;
+    const bullets =
+      project.highlights.length > 0
+        ? project.highlights.slice(0, bulletLimit)
+        : [project.summary];
+    return { project, hasRealLiveUrl, bullets };
+  });
+
+  return (
+    <div className={`resume-latex-sheet ${className}`}>
+      {/* Centered Name & Contact Row */}
+      <header className="print-section text-center mb-[8.5pt]">
+        <h1 className="text-[21pt] font-bold tracking-[0.005em] leading-[1.06] text-black">
+          {config.fullName}
+        </h1>
+        <div className="mt-[3.5pt] flex flex-wrap items-center justify-center gap-x-[4.5pt] gap-y-[2pt] text-[8.5pt] leading-[1.2] text-black">
+          <span className="inline-flex items-center gap-[2.8pt] whitespace-nowrap">
+            <MapPin className="w-[8pt] h-[8pt] stroke-[1.9] shrink-0" aria-hidden="true" />
+            <span>{formattedLocation}</span>
+          </span>
+          <span className="text-black/75 select-none" aria-hidden="true">
+            |
+          </span>
+          <a
+            href={`mailto:${config.email}`}
+            className="inline-flex items-center gap-[2.8pt] whitespace-nowrap"
+          >
+            <Mail className="w-[8pt] h-[8pt] stroke-[1.9] shrink-0" aria-hidden="true" />
+            <span>{config.email}</span>
+          </a>
+          <span className="text-black/75 select-none" aria-hidden="true">
+            |
+          </span>
+          <a
+            href={linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-[2.8pt] whitespace-nowrap"
+          >
+            <Linkedin className="w-[8pt] h-[8pt] stroke-[1.9] shrink-0" aria-hidden="true" />
+            <span>LinkedIn</span>
+          </a>
+          <span className="text-black/75 select-none" aria-hidden="true">
+            |
+          </span>
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-[2.8pt] whitespace-nowrap"
+          >
+            <Github className="w-[8pt] h-[8pt] stroke-[1.9] shrink-0" aria-hidden="true" />
+            <span>GitHub</span>
+          </a>
+          <span className="text-black/75 select-none" aria-hidden="true">
+            |
+          </span>
+          <a
+            href={portfolioUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-[2.8pt] whitespace-nowrap"
+          >
+            <Globe className="w-[8pt] h-[8pt] stroke-[1.9] shrink-0" aria-hidden="true" />
+            <span>Portfolio</span>
+          </a>
+        </div>
+      </header>
+
+      {/* Summary */}
+      <section className="print-section mb-[7.5pt]">
+        <h2 className="resume-latex-heading text-[10.4pt] mb-[3.5pt]">Summary</h2>
+        <p className="text-[8.85pt] leading-[1.3] text-black">{config.resumeSummary}</p>
+      </section>
+
+      {/* Experience */}
+      <section className="print-section mb-[7.5pt]">
+        <h2 className="resume-latex-heading text-[10.4pt] mb-[4pt]">Experience</h2>
+        <div className="space-y-[5pt]">
+          {config.experience.map((exp) => (
+            <div key={exp.id}>
+              <div className="flex items-baseline justify-between gap-4">
+                <p className="text-[9.3pt] font-bold leading-[1.16] text-black">
+                  {exp.company}
+                </p>
+                <p className="text-[8.9pt] font-bold leading-[1.16] text-black whitespace-nowrap">
+                  {exp.period}
+                </p>
+              </div>
+              <div className="flex items-baseline justify-between gap-4 mt-[0.5pt]">
+                <p className="text-[8.7pt] italic leading-[1.16] text-black">{exp.role}</p>
+                <p className="text-[8.7pt] italic leading-[1.16] text-black text-right">
+                  {exp.location}
+                </p>
+              </div>
+              <ul className="mt-[2pt] pl-[12pt] list-disc space-y-[1.2pt] text-[8.7pt] leading-[1.27] text-black">
+                <li>{exp.description}</li>
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Projects */}
+      <section className="print-section mb-[7.5pt]">
+        <h2 className="resume-latex-heading text-[10.4pt] mb-[4pt]">Projects</h2>
+        <div className="space-y-[5.5pt]">
+          {resumeProjects.map(({ project, hasRealLiveUrl, bullets }) => (
+            <div key={project.id}>
+              <div className="flex items-baseline justify-between gap-4">
+                <p className="text-[9.3pt] leading-[1.16] text-black">
+                  <strong className="font-bold">{project.title}</strong>
+                  <span className="font-bold"> — {project.category}</span>
+                </p>
+                <div className="flex items-center gap-[4pt] text-[8.8pt] leading-[1.16] text-black whitespace-nowrap">
+                  {hasRealLiveUrl ? (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Live
+                    </a>
+                  ) : (
+                    <span className="font-bold">{project.year}</span>
+                  )}
+                </div>
+              </div>
+              <p className="mt-[0.5pt] text-[8.5pt] italic leading-[1.18] text-black">
+                {project.stack.join(', ')}
+              </p>
+              <ul className="mt-[2pt] pl-[12pt] list-disc space-y-[1.2pt] text-[8.6pt] leading-[1.25] text-black">
+                {bullets.map((bullet) => (
+                  <li key={bullet}>{bullet}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Education */}
+      <section className="print-section mb-[7.5pt]">
+        <h2 className="resume-latex-heading text-[10.4pt] mb-[4pt]">Education</h2>
+        <div className="space-y-[4pt]">
+          {config.education.map((edu) => (
+            <div key={edu.id}>
+              <div className="flex items-baseline justify-between gap-4">
+                <p className="text-[9.3pt] font-bold leading-[1.16] text-black">
+                  {edu.institution}
+                </p>
+                <p className="text-[8.9pt] font-bold leading-[1.16] text-black whitespace-nowrap">
+                  {edu.location.replace('-', ', ')}
+                </p>
+              </div>
+              <div className="flex items-baseline justify-between gap-4 mt-[0.5pt]">
+                <p className="text-[8.7pt] italic leading-[1.16] text-black">
+                  {edu.degree.replace(/\s*·\s*/g, ' in ')}
+                </p>
+                {edu.period && (
+                  <p className="text-[8.7pt] italic leading-[1.16] text-black whitespace-nowrap">
+                    {edu.period}
+                  </p>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Technical Skills */}
+      <section className="print-section">
+        <h2 className="resume-latex-heading text-[10.4pt] mb-[3.5pt]">Technical Skills</h2>
+        <div className="space-y-[1.8pt] text-[8.7pt] leading-[1.28] text-black">
+          {config.skillGroups.map((group) => (
+            <p key={group.id}>
+              <strong className="font-bold">
+                {group.title.replace(/^\d+\.\s*/, '')}:{' '}
+              </strong>
+              <span>{group.items.join(', ')}</span>
+            </p>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/**
+ * Single-page A4 resume rendered exclusively during Print / Save PDF.
+ * Always prints crisp pure black-on-white academic LaTeX serif styling
  * regardless of whether the site is currently in dark or light mode.
  */
 export function PrintableResumeSheet({ config }: { config: PortfolioConfig }) {
-  const monoFont = '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace';
-  const ink = '#161614';
-  const body = '#36342f';
-  const muted = '#635e54';
-  const line = 'rgba(22, 22, 20, 0.16)';
-  const lineStrong = 'rgba(22, 22, 20, 0.34)';
-
   return (
-    <div
-      className="print-only-resume"
-      style={{
-        backgroundColor: '#f6f2e9',
-        color: ink,
-        fontFamily: monoFont,
-      }}
-    >
-      <div
-        className="print-resume-frame"
-        style={{
-          backgroundColor: '#fbf9f4',
-          color: ink,
-          fontFamily: monoFont,
-          border: `1px solid ${lineStrong}`,
-          boxShadow: '0 10px 28px rgba(22, 22, 20, 0.14), 0 2px 6px rgba(22, 22, 20, 0.08)',
-        }}
-      >
-        <div className="space-y-5">
-          {/* Header */}
-          <div
-            className="print-section flex items-end justify-between gap-6 pb-3.5 border-b"
-            style={{ borderColor: lineStrong }}
-          >
-            <div>
-              <h1
-                className="text-[22px] font-bold tracking-tight leading-none"
-                style={{ color: ink, fontFamily: monoFont }}
-              >
-                {config.fullName}
-              </h1>
-              <p className="mt-1.5 text-[10.5px] font-medium" style={{ color: muted }}>
-                {config.role}
-              </p>
-            </div>
-            <div className="text-right text-[9.5px] leading-[1.6]" style={{ color: body }}>
-              <p>{config.email}</p>
-              <p>{config.location}</p>
-              <p>
-                {(config.socials.find((s) => s.id === 'github')?.url || 'https://github.com/AryanExE-x').replace(
-                  /^https?:\/\//,
-                  ''
-                )}
-              </p>
-            </div>
-          </div>
-
-          {/* Summary */}
-          <div className="print-section">
-            <h2
-              className="text-[9.5px] font-semibold tracking-[0.14em] uppercase mb-1.5"
-              style={{ color: muted, fontFamily: monoFont }}
-            >
-              01 / Summary
-            </h2>
-            <p className="text-[9.5px] leading-[1.6]" style={{ color: body }}>
-              {config.resumeSummary}
-            </p>
-          </div>
-
-          {/* Experience */}
-          <div className="print-section">
-            <h2
-              className="text-[9.5px] font-semibold tracking-[0.14em] uppercase mb-2 pb-1 border-b"
-              style={{ color: muted, borderColor: line, fontFamily: monoFont }}
-            >
-              02 / Experience
-            </h2>
-            <div className="space-y-2.5">
-              {config.experience.map((exp) => (
-                <div key={exp.id}>
-                  <div className="flex justify-between items-baseline gap-2">
-                    <p className="text-[10.5px] font-semibold" style={{ color: ink }}>
-                      {exp.role} <span style={{ color: muted }}>·</span> {exp.company}
-                    </p>
-                    <span className="text-[9px] whitespace-nowrap" style={{ color: muted }}>
-                      {exp.period}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-[8.8px]" style={{ color: muted }}>
-                    {exp.location}
-                  </p>
-                  <p className="mt-0.5 text-[9.2px] leading-[1.55]" style={{ color: body }}>
-                    {exp.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Selected Projects */}
-          <div className="print-section">
-            <h2
-              className="text-[9.5px] font-semibold tracking-[0.14em] uppercase mb-2 pb-1 border-b"
-              style={{ color: muted, borderColor: line, fontFamily: monoFont }}
-            >
-              03 / Selected Projects
-            </h2>
-            <div className="space-y-2.5">
-              {config.projects.slice(0, 4).map((p) => (
-                <div key={p.id}>
-                  <div className="flex justify-between items-baseline gap-2">
-                    <p className="text-[10.2px] font-semibold" style={{ color: ink }}>
-                      {p.title}{' '}
-                      <span className="font-normal text-[8.8px]" style={{ color: muted }}>
-                        [{p.stack.join(' / ')}]
-                      </span>
-                    </p>
-                    <span className="text-[9px] whitespace-nowrap" style={{ color: muted }}>
-                      {p.year}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-[9.2px] leading-[1.5]" style={{ color: body }}>
-                    {p.tagline}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Skills */}
-          <div className="print-section">
-            <h2
-              className="text-[9.5px] font-semibold tracking-[0.14em] uppercase mb-2 pb-1 border-b"
-              style={{ color: muted, borderColor: line, fontFamily: monoFont }}
-            >
-              04 / Skills
-            </h2>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-2">
-              {config.skillGroups.map((group, idx) => (
-                <div
-                  key={group.id}
-                  className={
-                    config.skillGroups.length % 2 === 1 && idx === config.skillGroups.length - 1
-                      ? 'col-span-2'
-                      : undefined
-                  }
-                >
-                  <p className="text-[9.5px] font-semibold" style={{ color: ink }}>
-                    {group.title.replace(/^\d+\.\s*/, '')}
-                  </p>
-                  <p className="mt-0.5 text-[8.8px] leading-[1.5]" style={{ color: body }}>
-                    {group.items.join(' · ')}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Education */}
-          <div className="print-section">
-            <h2
-              className="text-[9.5px] font-semibold tracking-[0.14em] uppercase mb-1.5 pb-1 border-b"
-              style={{ color: muted, borderColor: line, fontFamily: monoFont }}
-            >
-              05 / Education
-            </h2>
-            <div className="space-y-1.5">
-              {config.education.map((edu) => (
-                <div key={edu.id} className="flex justify-between items-baseline gap-2">
-                  <p className="text-[10px] font-semibold" style={{ color: ink }}>
-                    {edu.institution} — <span className="font-normal">{edu.degree}</span>
-                  </p>
-                  <span className="text-[9px] whitespace-nowrap" style={{ color: muted }}>
-                    {[edu.period, edu.location].filter(Boolean).join(' · ')}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Footer note */}
-        <div
-          className="pt-2.5 border-t flex justify-between items-center text-[8.5px] tracking-wide"
-          style={{ borderColor: line, color: muted }}
-        >
-          <span>{config.fullName.toUpperCase()} · RESUME</span>
-          <span>{config.email}</span>
-        </div>
-      </div>
+    <div className="print-only-resume">
+      <ClassicResumeDocument config={config} className="print-resume-frame" />
     </div>
   );
 }
@@ -524,20 +554,18 @@ export function ResumeModal({
   return (
     <ModalShell
       title={`${config.fullName} — Resume`}
-      subtitle={`${config.role} · ${config.location}`}
-      maxWidth="max-w-[740px]"
+      subtitle="Classic 1-page A4 format · Ready to print or save as PDF"
+      maxWidth="max-w-[820px]"
       onClose={onClose}
     >
-      <div className="space-y-8">
+      <div className="space-y-5">
         <div
-          className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b"
+          className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b"
           style={{ borderColor: 'var(--border-hairline)' }}
         >
-          <div>
-            <p className="text-[14px]" style={{ color: 'var(--text-secondary)' }}>
-              {config.email} <span aria-hidden="true">·</span> {config.location}
-            </p>
-          </div>
+          <p className="text-[13.5px]" style={{ color: 'var(--text-secondary)' }}>
+            {config.email} <span aria-hidden="true">·</span> {config.location}
+          </p>
           <button
             type="button"
             onClick={() => window.print()}
@@ -549,106 +577,15 @@ export function ResumeModal({
           </button>
         </div>
 
-        <div>
-          <h3 className="font-display text-[14px] font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
-            Summary
-          </h3>
-          <p className="text-[14.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            {config.resumeSummary}
-          </p>
-        </div>
-
-        <div>
-          <h3 className="font-display text-[14px] font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-            Experience
-          </h3>
-          <div className="space-y-4">
-            {config.experience.map((exp) => (
-              <div
-                key={exp.id}
-                className="pb-4 border-b last:border-b-0"
-                style={{ borderColor: 'var(--border-hairline)' }}
-              >
-                <div className="flex flex-wrap justify-between gap-2">
-                  <h4 className="font-semibold text-[14.5px]" style={{ color: 'var(--text-primary)' }}>
-                    {exp.role} · {exp.company}
-                  </h4>
-                  <span className="text-[12.5px] font-mono-tabular" style={{ color: 'var(--text-muted)' }}>
-                    {exp.period}
-                  </span>
-                </div>
-                <p className="mt-1 text-[13.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  {exp.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <h3 className="font-display text-[14px] font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-            Selected Projects
-          </h3>
-          <div className="space-y-2.5">
-            {config.projects.slice(0, 4).map((p) => (
-              <div key={p.id} className="flex flex-wrap items-baseline justify-between gap-2 text-[13.5px]">
-                <span style={{ color: 'var(--text-primary)' }}>
-                  <strong>{p.title}</strong> — {p.tagline}
-                </span>
-                <span className="font-mono-tabular text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                  {p.year}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <h3 className="font-display text-[14px] font-semibold mb-2.5" style={{ color: 'var(--text-primary)' }}>
-            Skills
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
-            {config.skillGroups.map((group, idx) => (
-              <div
-                key={group.id}
-                className={
-                  config.skillGroups.length % 2 === 1 && idx === config.skillGroups.length - 1
-                    ? 'sm:col-span-2'
-                    : undefined
-                }
-              >
-                <p className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  {group.title.replace(/^\d+\.\s*/, '')}
-                </p>
-                <p style={{ color: 'var(--text-secondary)' }}>{group.items.join(' · ')}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <h3 className="font-display text-[14px] font-semibold mb-2.5" style={{ color: 'var(--text-primary)' }}>
-            Education
-          </h3>
-          <div className="space-y-3">
-            {config.education.map((edu) => (
-              <div key={edu.id} className="flex flex-wrap justify-between gap-2 text-[14px]">
-                <div>
-                  <p className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                    {edu.institution}
-                  </p>
-                  <p style={{ color: 'var(--text-secondary)' }}>
-                    {[edu.degree, edu.location].filter(Boolean).join(' · ')}
-                  </p>
-                </div>
-                {edu.period && (
-                  <span className="text-[12.5px] font-mono-tabular" style={{ color: 'var(--text-muted)' }}>
-                    {edu.period}
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
+        {/* Exact live preview of the printable white 1-page resume */}
+        <div
+          className="rounded-lg border overflow-hidden shadow-md"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
+          <ClassicResumeDocument
+            config={config}
+            className="p-6 sm:p-10"
+          />
         </div>
       </div>
     </ModalShell>
