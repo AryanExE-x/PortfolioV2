@@ -53,7 +53,7 @@ export default function App() {
   const themeRef = useRef<ThemeMode>(theme);
   const activeTransitionRef = useRef<{ skipTransition?: () => void } | null>(null);
   const activeAnimRef = useRef<Animation | null>(null);
-  const activeRippleRef = useRef<{ el: HTMLDivElement; timer: number } | null>(null);
+  const activeVeilRef = useRef<{ el: HTMLDivElement; timer: number } | null>(null);
   const vtIdRef = useRef(0);
   themeRef.current = theme;
 
@@ -109,10 +109,10 @@ export default function App() {
     return () => {
       vtIdRef.current += 1;
       document.documentElement.classList.remove('vt-active');
-      if (activeRippleRef.current) {
-        window.clearTimeout(activeRippleRef.current.timer);
-        activeRippleRef.current.el.remove();
-        activeRippleRef.current = null;
+      if (activeVeilRef.current) {
+        window.clearTimeout(activeVeilRef.current.timer);
+        activeVeilRef.current.el.remove();
+        activeVeilRef.current = null;
       }
       try {
         activeAnimRef.current?.cancel();
@@ -139,15 +139,16 @@ export default function App() {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isMobileViewport =
+    const isTouchOrMobile =
       typeof window !== 'undefined' &&
       (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768);
 
-    // Cleanly cancel any in-flight animation, fallback ripple, or View Transition
-    if (activeRippleRef.current) {
-      window.clearTimeout(activeRippleRef.current.timer);
-      activeRippleRef.current.el.remove();
-      activeRippleRef.current = null;
+    // Cleanly cancel any in-flight mobile veil, WAAPI animation, or desktop View Transition
+    // so rapid taps always register without getting blocked or choppy
+    if (activeVeilRef.current) {
+      window.clearTimeout(activeVeilRef.current.timer);
+      activeVeilRef.current.el.remove();
+      activeVeilRef.current = null;
     }
     try {
       activeAnimRef.current?.cancel();
@@ -187,6 +188,29 @@ export default function App() {
       return;
     }
 
+    const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+    // Mobile/touch & fallback path: lightweight GPU-composited fade veil over instant theme flip
+    // (avoids heavy full-page View Transition snapshots and lets the sun/moon icon cross-rotate live)
+    if (isTouchOrMobile || !doc.startViewTransition) {
+      root.classList.remove('vt-active');
+      const veil = document.createElement('div');
+      veil.className = 'theme-veil';
+      veil.setAttribute('aria-hidden', 'true');
+      veil.style.backgroundColor = previous === 'dark' ? '#08090c' : '#fafbfc';
+      document.body.appendChild(veil);
+      applyDomAndState(false);
+
+      const timer = window.setTimeout(() => {
+        veil.remove();
+        if (activeVeilRef.current?.el === veil) {
+          activeVeilRef.current = null;
+        }
+      }, 280);
+      activeVeilRef.current = { el: veil, timer };
+      return;
+    }
+
     // Resolve exact circular reveal origin (center of theme toggle button by default)
     let x = origin?.x;
     let y = origin?.y;
@@ -208,45 +232,11 @@ export default function App() {
         Math.max(y, window.innerHeight - y)
       )
     );
-    const duration = isMobileViewport ? 440 : 520;
-    const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const duration = 480;
 
-    // Fallback circular GPU ripple only for legacy browsers lacking startViewTransition
-    if (!doc.startViewTransition) {
-      root.classList.remove('vt-active');
-      const ripple = document.createElement('div');
-      ripple.className = 'theme-circle-ripple';
-      ripple.setAttribute('aria-hidden', 'true');
-      const size = endRadius * 2;
-      ripple.style.width = `${size}px`;
-      ripple.style.height = `${size}px`;
-      ripple.style.left = `${x - endRadius}px`;
-      ripple.style.top = `${y - endRadius}px`;
-      ripple.style.backgroundColor = next === 'dark' ? '#08090c' : '#fafbfc';
-      document.body.appendChild(ripple);
-      applyDomAndState(false);
-
-      const anim = ripple.animate(
-        [
-          { transform: 'scale(0) translateZ(0)', opacity: 0.92 },
-          { transform: 'scale(1) translateZ(0)', opacity: 0 },
-        ],
-        { duration: 420, easing, fill: 'forwards' }
-      );
-      activeAnimRef.current = anim;
-
-      const timer = window.setTimeout(() => {
-        ripple.remove();
-        if (activeRippleRef.current?.el === ripple) activeRippleRef.current = null;
-        if (activeAnimRef.current === anim) activeAnimRef.current = null;
-      }, 460);
-      activeRippleRef.current = { el: ripple, timer };
-      return;
-    }
-
-    // Unified circular View Transition reveal for BOTH mobile and desktop:
+    // Desktop fine-pointer circular View Transition reveal:
     // Freeze non-essential transitions, SVG-filter repaints, and background canvas loops
-    // so 100% of GPU compositor bandwidth drives the silky circular reveal.
+    // so 100% of GPU compositor bandwidth drives the faster circular reveal.
     root.classList.add('vt-active');
 
     try {
