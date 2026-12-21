@@ -131,8 +131,8 @@ export function ProjectsSection({
               <ProjectSketchArt project={project} />
             </button>
 
-            <div className="mt-3.5 flex items-center justify-between gap-3 px-0.5">
-              <h3 className="font-display text-[17px] font-semibold tracking-tight flex items-center gap-2 min-w-0">
+            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-0.5">
+              <h3 className="font-display text-[17px] font-semibold tracking-tight flex flex-wrap items-center gap-2 min-w-0">
                 {project.liveUrl ? (
                   <a
                     href={project.liveUrl}
@@ -171,6 +171,22 @@ export function ProjectsSection({
                       <ArrowUpRight className="w-2.5 h-2.5 stroke-[2.2]" aria-hidden="true" />
                     </span>
                   </a>
+                ) : project.inProgress ? (
+                  <button
+                    type="button"
+                    onClick={() => onSelectProject(project)}
+                    className="inline-flex items-center gap-2 cursor-pointer transition-opacity hover:opacity-80 min-w-0"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    <span className="relative flex w-2 h-2 shrink-0" aria-hidden="true">
+                      <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
+                      <span className="motion-safe:animate-pulse relative inline-flex rounded-full w-2 h-2 bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
+                    </span>
+                    <span className="truncate">{project.title}</span>
+                    <span className="inline-flex items-center px-1.5 py-[3px] rounded-[5px] border border-red-500/40 bg-red-500/12 text-red-700 dark:text-red-400 font-mono-tabular text-[10px] font-semibold tracking-[0.05em] leading-none uppercase whitespace-nowrap shrink-0">
+                      In Progress
+                    </span>
+                  </button>
                 ) : (
                   <button
                     type="button"

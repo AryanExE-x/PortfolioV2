@@ -167,6 +167,39 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
       accentColor: '#335ae9',
     },
     {
+      id: 'rewind',
+      title: 'REWIND',
+      tagline: 'Every codebase has a story — watch GitHub repositories evolve as interactive 3D visual timelines.',
+      category: 'Developer Tools',
+      year: '2026',
+      role: 'Creator & Full-Stack',
+      timeline: 'In Progress',
+      liveUrl: '',
+      inProgress: true,
+      imageAlt: 'REWIND interactive 3D particle timeline showing interconnected repository files, contributor orbits, and a chronological commit scrubber',
+      featured: true,
+      stack: ['GitHub API', 'Three.js', 'React Three Fiber', 'D3.js', 'Supabase', 'AI API'],
+      summary:
+        'Building REWIND — Watch your codebase evolve, a platform that converts GitHub repositories into interactive visual timelines. Instead of scrolling through hundreds of raw commits, developers press play in a dark 3D particle space where every file is a living node — spawning new files, forming dependency connections, and animating contributor activity across the repository’s history.',
+      challenge:
+        'Understanding how an unfamiliar codebase actually grew requires piecing together fragmented git logs, pull requests, and static directory trees — slowing down onboarding, code reviews, and open-source exploration.',
+      solution:
+        'Combining GitHub API history ingestion with a real-time Three.js / React Three Fiber particle graph, D3.js dependency mapping, Supabase persistence, and AI-generated commit explanations tied to an interactive timeline scrubber at the bottom of the viewport.',
+      highlights: [
+        'Connect any GitHub repository to transform commit history into an interactive visual timeline with chronological replay and a bottom history scrubber.',
+        '3D particle-space frontend where each interconnected particle represents a file, animating file and folder creation, forming dependency links, and visualizing contributor activity in real time.',
+        'AI-generated commit explanations alongside architecture evolution views, dependency visualization, and automatic detection of major development milestones.',
+        'Version-to-version codebase comparison and generated project development documentaries built to help teams tell the story of how software evolved.',
+        'Designed for software development teams, open-source maintainers, engineering managers, students exploring unfamiliar repositories, and companies onboarding new developers.',
+      ],
+      metrics: [
+        { label: 'Interface', value: '3D Particle Graph' },
+        { label: 'Core Engine', value: 'Three.js + D3' },
+        { label: 'Status', value: 'In Progress' },
+      ],
+      accentColor: '#ef4444',
+    },
+    {
       id: 'phi-dro',
       title: '𝜙-DRO',
       tagline: 'Autonomous fire detection and monitoring quadcopter UAV with ESP32 web control.',

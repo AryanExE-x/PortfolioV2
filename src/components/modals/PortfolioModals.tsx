@@ -153,8 +153,17 @@ export function CaseStudyModal({
               Role: {project.role} <span aria-hidden="true">·</span> {project.stack.join(' / ')}
             </p>
           </div>
-          {(project.liveUrl || project.repoUrl) && (
+          {(project.liveUrl || project.repoUrl || project.inProgress) && (
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {project.inProgress && (
+                <span className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[7px] border border-red-500/40 bg-red-500/12 text-red-700 dark:text-red-400 font-mono-tabular text-[11px] font-semibold tracking-[0.06em] leading-none uppercase whitespace-nowrap shrink-0">
+                  <span className="relative flex w-2 h-2 shrink-0" aria-hidden="true">
+                    <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
+                    <span className="motion-safe:animate-pulse relative inline-flex rounded-full w-2 h-2 bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
+                  </span>
+                  <span>In Progress</span>
+                </span>
+              )}
               {project.liveUrl && (
                 <a
                   href={project.liveUrl}
@@ -390,9 +399,9 @@ export function ProjectsArchiveModal({
             >
               <ProjectSketchArt project={project} />
             </button>
-            <div className="mt-3 flex items-center justify-between gap-2 px-0.5">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-0.5">
               <h3
-                className="font-display text-[16px] font-semibold flex items-center gap-1.5 min-w-0"
+                className="font-display text-[16px] font-semibold flex flex-wrap items-center gap-1.5 min-w-0"
                 style={{ color: 'var(--text-primary)' }}
               >
                 {project.liveUrl && !project.liveUrl.includes('example.com') ? (
@@ -425,6 +434,17 @@ export function ProjectsArchiveModal({
                       <ArrowUpRight className="w-2.5 h-2.5 stroke-[2.2]" aria-hidden="true" />
                     </span>
                   </a>
+                ) : project.inProgress ? (
+                  <span className="inline-flex items-center gap-1.5 min-w-0">
+                    <span className="relative flex w-2 h-2 shrink-0" aria-hidden="true">
+                      <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
+                      <span className="motion-safe:animate-pulse relative inline-flex rounded-full w-2 h-2 bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
+                    </span>
+                    <span className="truncate">{project.title}</span>
+                    <span className="inline-flex items-center px-1.5 py-[3px] rounded-[5px] border border-red-500/40 bg-red-500/12 text-red-700 dark:text-red-400 font-mono-tabular text-[9.5px] font-semibold tracking-[0.05em] leading-none uppercase whitespace-nowrap shrink-0">
+                      In Progress
+                    </span>
+                  </span>
                 ) : (
                   <span className="truncate">{project.title}</span>
                 )}

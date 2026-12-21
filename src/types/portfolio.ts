@@ -27,6 +27,7 @@ export interface ProjectItem {
   timeline: string;
   liveUrl: string;
   repoUrl?: string;
+  inProgress?: boolean;
   imageUrl?: string;
   imageAlt: string;
   featured: boolean;

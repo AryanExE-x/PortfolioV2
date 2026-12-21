@@ -548,6 +548,190 @@ export function ProjectSketchArt({ project, className = '' }: ProjectSketchArtPr
           </svg>
         );
 
+      case 'rewind':
+        return (
+          <svg
+            viewBox="0 0 400 250"
+            className="w-full h-full overflow-visible"
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            role="img"
+            aria-label={project.imageAlt}
+          >
+            {/* Soft organic monochrome wash backdrop */}
+            <ellipse cx="200" cy="118" rx="146" ry="86" fill={wash} transform="rotate(-1.5 200 118)" />
+
+            {/* Outer viewport frame for the 3D particle canvas */}
+            <path
+              d="M42 36 L358 34 L360 184 L40 186 Z"
+              fill={surface}
+              stroke={ink}
+              strokeWidth="2.2"
+            />
+            <path d="M41 56 L358 55" stroke={ink} strokeWidth="1.4" />
+            <circle cx="54" cy="46" r="2.2" fill={ink} />
+            <circle cx="63" cy="46" r="2.2" fill={muted} />
+            <text
+              x="74"
+              y="49.5"
+              fill={ink}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="8.5"
+              fontWeight="600"
+            >
+              rewind · 3d timeline
+            </text>
+            <text
+              x="284"
+              y="49.5"
+              fill={muted}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="7.6"
+            >
+              graph · replay
+            </text>
+
+            {/* Subtle orbital ellipse representing contributor activity path */}
+            <ellipse
+              cx="202"
+              cy="118"
+              rx="108"
+              ry="42"
+              stroke={muted}
+              strokeWidth="1.1"
+              strokeDasharray="3 4"
+              opacity="0.5"
+              transform="rotate(-8 202 118)"
+            />
+            <ellipse
+              cx="202"
+              cy="118"
+              rx="70"
+              ry="26"
+              stroke={muted}
+              strokeWidth="1"
+              strokeDasharray="2 4"
+              opacity="0.4"
+              transform="rotate(9 202 118)"
+            />
+
+            {/* Interconnected dependency lines between file particles */}
+            <path d="M98 112 L144 86 L202 114 L258 84 L306 106" stroke={ink} strokeWidth="1.3" opacity="0.6" />
+            <path d="M144 86 L160 144 L202 114 L244 146 L296 142" stroke={muted} strokeWidth="1.2" opacity="0.55" />
+            <path d="M98 112 L118 148 L160 144" stroke={muted} strokeWidth="1.1" strokeDasharray="3 3" opacity="0.55" />
+            <path d="M258 84 L244 146" stroke={muted} strokeWidth="1.1" strokeDasharray="2 3" opacity="0.5" />
+            <path d="M202 114 L204 72 L258 84" stroke={ink} strokeWidth="1.15" opacity="0.5" />
+            <path d="M144 86 L204 72" stroke={muted} strokeWidth="1" opacity="0.4" />
+            <path d="M306 106 L296 142" stroke={muted} strokeWidth="1.1" strokeDasharray="2 3" opacity="0.5" />
+            <path d="M74 84 L98 112" stroke={muted} strokeWidth="1" strokeDasharray="2 3" opacity="0.45" />
+            <path d="M306 106 L328 82" stroke={muted} strokeWidth="1" strokeDasharray="2 3" opacity="0.45" />
+
+            {/* Ambient tiny background file particles */}
+            <circle cx="72" cy="134" r="1.8" fill={muted} opacity="0.55" />
+            <circle cx="122" cy="70" r="1.7" fill={muted} opacity="0.5" />
+            <circle cx="176" cy="162" r="1.9" fill={muted} opacity="0.5" />
+            <circle cx="228" cy="68" r="1.6" fill={muted} opacity="0.5" />
+            <circle cx="278" cy="162" r="1.8" fill={muted} opacity="0.45" />
+            <circle cx="332" cy="136" r="1.9" fill={muted} opacity="0.55" />
+            <circle cx="130" cy="118" r="1.6" fill={ink} opacity="0.45" />
+            <circle cx="280" cy="116" r="1.7" fill={ink} opacity="0.45" />
+
+            {/* Core root / architecture hub particle */}
+            <circle cx="202" cy="114" r="15" stroke={ink} strokeWidth="1.1" strokeDasharray="3 3" opacity="0.6" />
+            <circle cx="202" cy="114" r="8.5" fill={ink} stroke={ink} strokeWidth="1.5" />
+            <circle cx="199.5" cy="111.5" r="2.2" fill={surface} opacity="0.85" />
+
+            {/* Folder & file nodes */}
+            <circle cx="144" cy="86" r="6" fill={surface} stroke={ink} strokeWidth="2" />
+            <circle cx="144" cy="86" r="2" fill={ink} />
+
+            <circle cx="258" cy="84" r="6.5" fill={washSoft} stroke={ink} strokeWidth="2" />
+            <circle cx="258" cy="84" r="2.1" fill={ink} />
+
+            <circle cx="160" cy="144" r="5" fill={surface} stroke={ink} strokeWidth="1.8" />
+            <circle cx="244" cy="146" r="5.5" fill={surface} stroke={ink} strokeWidth="1.8" />
+            <circle cx="204" cy="72" r="4.5" fill={wash} stroke={ink} strokeWidth="1.6" />
+            <circle cx="98" cy="112" r="4.8" fill={surface} stroke={ink} strokeWidth="1.7" />
+            <circle cx="306" cy="106" r="4.8" fill={surface} stroke={ink} strokeWidth="1.7" />
+            <circle cx="118" cy="148" r="3.6" fill={ink} />
+            <circle cx="296" cy="142" r="3.6" fill={ink} />
+            <circle cx="74" cy="84" r="3.1" fill={surface} stroke={muted} strokeWidth="1.5" />
+            <circle cx="328" cy="82" r="3.1" fill={surface} stroke={muted} strokeWidth="1.5" />
+
+            {/* Tiny floating node labels */}
+            <text
+              x="184"
+              y="138"
+              fill={ink}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="7"
+              fontWeight="600"
+            >
+              src/core
+            </text>
+            <text
+              x="248"
+              y="72"
+              fill={muted}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="6.6"
+            >
+              graph.tsx
+            </text>
+            <text
+              x="108"
+              y="81"
+              fill={muted}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="6.6"
+            >
+              api.ts
+            </text>
+
+            {/* Bottom timeline scrubber bar inside canvas */}
+            <path d="M56 171 L344 171" stroke={muted} strokeWidth="1.8" opacity="0.45" />
+            <path d="M80 171 L242 171" stroke={ink} strokeWidth="2.4" />
+            {/* Play icon button */}
+            <circle cx="62" cy="171" r="7.5" fill={ink} />
+            <path d="M60 167.8 L65.5 171 L60 174.2 Z" fill={surface} />
+            {/* Commit milestone ticks along timeline */}
+            <path d="M114 166 L114 176 M156 167 L156 175 M198 165 L198 177 M288 167 L288 175 M324 168 L324 174" stroke={muted} strokeWidth="1.2" opacity="0.7" />
+            {/* Active timeline scrubber handle */}
+            <circle cx="242" cy="171" r="4.6" fill={surface} stroke={ink} strokeWidth="2" />
+
+            {/* Handwritten monospace captions underneath frame */}
+            <text
+              x="44"
+              y="208"
+              fill={muted}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="9.8"
+            >
+              commits · files · deps
+            </text>
+            <text
+              x="284"
+              y="208"
+              fill={ink}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="9.4"
+              opacity="0.82"
+            >
+              rewind replay
+            </text>
+            <text
+              x="126"
+              y="226"
+              fill={muted}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="9.2"
+            >
+              every codebase has a story
+            </text>
+          </svg>
+        );
+
       default:
         // Neutral placeholder schematic for future custom projects
         return (
