@@ -49,6 +49,14 @@ export function buildSearchEntries(config: PortfolioConfig): SearchEntry[] {
       target: 'projects',
     },
     {
+      id: 'sec-research',
+      label: 'My Research',
+      subtitle: `${config.research.length} research ${config.research.length === 1 ? 'report' : 'reports'}`,
+      group: 'Sections',
+      actionType: 'scroll',
+      target: 'research',
+    },
+    {
       id: 'sec-github',
       label: 'GitHub Activity',
       subtitle: 'Contribution graph & recent commit streak',
@@ -107,6 +115,15 @@ export function buildSearchEntries(config: PortfolioConfig): SearchEntry[] {
     target: project.id,
   }));
 
+  const research: SearchEntry[] = config.research.map((item) => ({
+    id: `research-${item.id}`,
+    label: `${item.title} · Research`,
+    subtitle: item.subtitle,
+    group: 'Research',
+    actionType: 'research',
+    target: item.id,
+  }));
+
   const skills: SearchEntry[] = config.skillGroups.map((group) => ({
     id: `skill-${group.id}`,
     label: group.title.replace(/^\d+\.\s*/, ''),
@@ -151,13 +168,15 @@ export function buildSearchEntries(config: PortfolioConfig): SearchEntry[] {
     },
   ];
 
-  return [...sections, ...projects, ...skills, ...actions];
+  return [...sections, ...projects, ...research, ...skills, ...actions];
 }
 
 export function filterSearchEntries(entries: SearchEntry[], query: string): SearchEntry[] {
   const normalized = query.trim().toLowerCase();
   if (!normalized) {
-    return entries.filter((item) => item.group === 'Sections' || item.group === 'Case Studies');
+    return entries.filter(
+      (item) => item.group === 'Sections' || item.group === 'Case Studies' || item.group === 'Research'
+    );
   }
 
   const scored = entries

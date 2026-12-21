@@ -67,6 +67,28 @@ export interface EducationItem {
   logoUrl?: string;
 }
 
+export interface ResearchItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  tagline: string;
+  institution: string;
+  department: string;
+  period: string;
+  year: string;
+  role: string;
+  repoUrl?: string;
+  pdfUrl?: string;
+  pdfPages?: number;
+  imageAlt: string;
+  tools: string[];
+  summary: string;
+  methodology: string;
+  highlights: string[];
+  specs: ProjectMetric[];
+  keywords: string[];
+}
+
 export interface PortfolioConfig {
   brandWordmark: string;
   fullName: string;
@@ -89,6 +111,7 @@ export interface PortfolioConfig {
   skillGroups: SkillGroup[];
   socials: SocialLink[];
   projects: ProjectItem[];
+  research: ResearchItem[];
   experience: ExperienceItem[];
   education: EducationItem[];
 }
@@ -110,8 +133,8 @@ export interface SearchEntry {
   id: string;
   label: string;
   subtitle: string;
-  group: 'Sections' | 'Case Studies' | 'Skills' | 'Actions';
-  actionType: 'scroll' | 'project' | 'modal' | 'theme';
+  group: 'Sections' | 'Case Studies' | 'Research' | 'Skills' | 'Actions';
+  actionType: 'scroll' | 'project' | 'research' | 'modal' | 'theme';
   target: string;
 }
 

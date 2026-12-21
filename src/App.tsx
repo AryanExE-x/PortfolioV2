@@ -5,6 +5,7 @@ import { DEFAULT_PORTFOLIO_CONFIG } from './data/portfolioConfig';
 import type {
   DrawboardEntry,
   ProjectItem,
+  ResearchItem,
   SearchEntry,
   ThemeMode,
 } from './types/portfolio';
@@ -16,6 +17,7 @@ import { SnowfallOverlay } from './components/layout/SnowfallOverlay';
 import { PremiumCursor } from './components/layout/PremiumCursor';
 import { ProfileHero } from './components/sections/ProfileHero';
 import { ProjectsSection } from './components/sections/ProjectsSection';
+import { ResearchSection } from './components/sections/ResearchSection';
 import { SketchInkDefs } from './components/sections/ProjectSketchArt';
 import { CodingActivitySection } from './components/sections/CodingActivitySection';
 import { SkillsSection } from './components/sections/SkillsSection';
@@ -26,6 +28,8 @@ import {
   CaseStudyModal,
   PrintableResumeSheet,
   ProjectsArchiveModal,
+  ResearchModal,
+  ResearchPdfModal,
   ResumeModal,
 } from './components/modals/PortfolioModals';
 import { DrawCanvasModal, DrawGalleryModal } from './components/modals/DrawboardModals';
@@ -64,6 +68,9 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [hirePopoverOpen, setHirePopoverOpen] = useState(false);
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
+  const [activeResearch, setActiveResearch] = useState<ResearchItem | null>(null);
+  const [activeResearchPdf, setActiveResearchPdf] = useState<ResearchItem | null>(null);
+  const [pdfReturnToOverview, setPdfReturnToOverview] = useState(false);
   const [projectsArchiveOpen, setProjectsArchiveOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [drawModalOpen, setDrawModalOpen] = useState(false);
@@ -322,6 +329,11 @@ export default function App() {
           if (proj) setActiveProject(proj);
           break;
         }
+        case 'research': {
+          const res = config.research.find((r) => r.id === entry.target);
+          if (res) setActiveResearch(res);
+          break;
+        }
         case 'theme':
           handleToggleTheme();
           break;
@@ -334,7 +346,7 @@ export default function App() {
           break;
       }
     },
-    [config.projects, handleToggleTheme]
+    [config.projects, config.research, handleToggleTheme]
   );
 
   return (
@@ -388,6 +400,20 @@ export default function App() {
             projects={config.projects}
             onSelectProject={setActiveProject}
             onViewAll={() => setProjectsArchiveOpen(true)}
+          />
+
+          <div
+            className="mx-5 sm:mx-10 border-t"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          />
+
+          <ResearchSection
+            items={config.research}
+            onSelectResearch={setActiveResearch}
+            onOpenPdf={(item) => {
+              setPdfReturnToOverview(false);
+              setActiveResearchPdf(item);
+            }}
           />
 
           <div
@@ -454,6 +480,34 @@ export default function App() {
           allProjects={config.projects}
           onClose={() => setActiveProject(null)}
           onSelectProject={setActiveProject}
+        />
+
+        <ResearchModal
+          item={activeResearch}
+          onClose={() => setActiveResearch(null)}
+          onOpenPdf={(item) => {
+            setActiveResearch(null);
+            setPdfReturnToOverview(true);
+            setActiveResearchPdf(item);
+          }}
+        />
+
+        <ResearchPdfModal
+          item={activeResearchPdf}
+          onClose={() => {
+            setActiveResearchPdf(null);
+            setPdfReturnToOverview(false);
+          }}
+          onBackToOverview={
+            pdfReturnToOverview && activeResearchPdf
+              ? () => {
+                  const target = activeResearchPdf;
+                  setActiveResearchPdf(null);
+                  setPdfReturnToOverview(false);
+                  setActiveResearch(target);
+                }
+              : undefined
+          }
         />
 
         <ProjectsArchiveModal

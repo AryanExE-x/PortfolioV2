@@ -30,16 +30,21 @@ test('formatDecimalAge returns tabular string with requested precision', () => {
 test('buildSearchEntries includes Skills and excludes removed sections/editor', () => {
   const entries = buildSearchEntries(DEFAULT_PORTFOLIO_CONFIG);
   assert.ok(entries.some((item) => item.label === 'Skills'));
+  assert.ok(entries.some((item) => item.label === 'My Research'));
   assert.ok(!entries.some((item) => item.label === 'Design'));
   assert.ok(!entries.some((item) => item.label === 'UI'));
   assert.ok(!entries.some((item) => item.label === 'Edit portfolio'));
 });
 
-test('filterSearchEntries matches project names and skill items', () => {
+test('filterSearchEntries matches project names, research items, and skill items', () => {
   const entries = buildSearchEntries(DEFAULT_PORTFOLIO_CONFIG);
   const memoportResults = filterSearchEntries(entries, 'memoport');
   assert.equal(memoportResults[0]?.group, 'Case Studies');
   assert.ok(memoportResults[0]?.label.toLowerCase().includes('memoport'));
+
+  const researchResults = filterSearchEntries(entries, 'density of structures');
+  assert.equal(researchResults[0]?.group, 'Research');
+  assert.equal(researchResults[0]?.actionType, 'research');
 
   const supabaseResults = filterSearchEntries(entries, 'supabase');
   assert.ok(supabaseResults.some((item) => item.group === 'Skills'));

@@ -770,3 +770,188 @@ export function ProjectSketchArt({ project, className = '' }: ProjectSketchArtPr
     </div>
   );
 }
+
+interface ResearchSketchArtProps {
+  alt: string;
+  className?: string;
+}
+
+/**
+ * Bespoke hand-drawn sketchy monochrome electronic-structure schematic:
+ * left panel shows orbital-projected "fat-band" dispersion along a k-path,
+ * right panel shows mirrored spin-up / spin-down LPDOS curves relative to E_F.
+ */
+export function ResearchSketchArt({ alt, className = '' }: ResearchSketchArtProps) {
+  const ink = 'var(--text-primary)';
+  const muted = 'var(--text-muted)';
+  const surface = 'var(--bg-surface)';
+  const wash = 'var(--sketch-wash)';
+  const washSoft = 'var(--sketch-wash-soft)';
+
+  return (
+    <div
+      className={`sketch-art-surface relative w-full h-full flex items-center justify-center p-4 sm:p-5 select-none transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025] ${className}`}
+    >
+      <svg
+        viewBox="0 0 400 250"
+        className="w-full h-full overflow-visible"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        role="img"
+        aria-label={alt}
+      >
+        {/* Soft organic wash backdrop */}
+        <ellipse cx="200" cy="124" rx="150" ry="88" fill={wash} transform="rotate(-1.5 200 124)" />
+
+        {/* Left panel: Orbital-projected band structure */}
+        <path
+          d="M34 44 L232 42 L234 192 L32 194 Z"
+          fill={surface}
+          stroke={ink}
+          strokeWidth="2.1"
+        />
+        <path d="M33 64 L232 63" stroke={ink} strokeWidth="1.3" />
+        <text
+          x="44"
+          y="57"
+          fill={ink}
+          fontFamily="JetBrains Mono, ui-monospace, monospace"
+          fontSize="8.2"
+          fontWeight="600"
+        >
+          band structure · fat-band
+        </text>
+
+        {/* Fermi energy dashed line */}
+        <path d="M40 124 L224 124" stroke={muted} strokeWidth="1.2" strokeDasharray="4 3" />
+        <text
+          x="40"
+          y="120"
+          fill={muted}
+          fontFamily="JetBrains Mono, ui-monospace, monospace"
+          fontSize="7"
+        >
+          E_F
+        </text>
+
+        {/* Vertical high-symmetry guide */}
+        <path d="M132 66 L132 186" stroke={muted} strokeWidth="0.9" strokeDasharray="2 4" opacity="0.45" />
+
+        {/* Upper conduction band curves + orbital weight circles */}
+        <path d="M44 100 Q88 74 132 104 Q178 118 220 84" stroke={ink} strokeWidth="1.5" />
+        <circle cx="58" cy="91" r="2.6" fill={ink} />
+        <circle cx="88" cy="83" r="4.2" fill={washSoft} stroke={ink} strokeWidth="1.4" />
+        <circle cx="114" cy="92" r="3.1" fill={ink} />
+        <circle cx="132" cy="104" r="4.8" fill={surface} stroke={ink} strokeWidth="1.6" />
+        <circle cx="162" cy="108" r="2.8" fill={ink} />
+        <circle cx="192" cy="99" r="4" fill={washSoft} stroke={ink} strokeWidth="1.4" />
+        <circle cx="214" cy="88" r="2.4" fill={ink} />
+
+        {/* Secondary conduction curve */}
+        <path d="M44 82 Q96 106 132 82 Q174 70 220 100" stroke={muted} strokeWidth="1.2" opacity="0.7" />
+        <circle cx="72" cy="93" r="2.1" fill={muted} />
+        <circle cx="132" cy="82" r="2.8" fill={surface} stroke={muted} strokeWidth="1.3" />
+        <circle cx="182" cy="78" r="2.3" fill={muted} />
+
+        {/* Lower valence band curves + orbital weight circles */}
+        <path d="M44 164 Q88 134 132 146 Q178 160 220 140" stroke={ink} strokeWidth="1.5" />
+        <circle cx="62" cy="151" r="3.4" fill={surface} stroke={ink} strokeWidth="1.5" />
+        <circle cx="94" cy="140" r="5" fill={washSoft} stroke={ink} strokeWidth="1.5" />
+        <circle cx="132" cy="146" r="3.6" fill={ink} />
+        <circle cx="168" cy="152" r="4.2" fill={surface} stroke={ink} strokeWidth="1.5" />
+        <circle cx="204" cy="144" r="2.7" fill={ink} />
+
+        {/* Deep O p-band curve */}
+        <path d="M44 178 Q104 168 138 176 Q180 184 220 168" stroke={muted} strokeWidth="1.3" opacity="0.8" />
+        <circle cx="80" cy="173" r="2.4" fill={muted} />
+        <circle cx="146" cy="177" r="3.1" fill={muted} />
+        <circle cx="196" cy="174" r="2.2" fill={muted} />
+
+        {/* k-path axis labels */}
+        <text x="44" y="187" fill={muted} fontFamily="JetBrains Mono, ui-monospace, monospace" fontSize="6.8">
+          Γ
+        </text>
+        <text x="129" y="187" fill={muted} fontFamily="JetBrains Mono, ui-monospace, monospace" fontSize="6.8">
+          K
+        </text>
+        <text x="214" y="187" fill={muted} fontFamily="JetBrains Mono, ui-monospace, monospace" fontSize="6.8">
+          Γ
+        </text>
+
+        {/* Connector dashed line linking E_F across both panels */}
+        <path d="M234 124 L250 124" stroke={muted} strokeWidth="1.2" strokeDasharray="3 3" />
+
+        {/* Right panel: Spin-polarized LPDOS curve */}
+        <path
+          d="M250 44 L366 42 L368 192 L248 194 Z"
+          fill={surface}
+          stroke={ink}
+          strokeWidth="2.1"
+        />
+        <path d="M249 64 L366 63" stroke={ink} strokeWidth="1.3" />
+        <text
+          x="260"
+          y="57"
+          fill={ink}
+          fontFamily="JetBrains Mono, ui-monospace, monospace"
+          fontSize="8.2"
+          fontWeight="600"
+        >
+          lpdos · spin ↑↓
+        </text>
+
+        {/* Center vertical zero axis */}
+        <path d="M308 72 L308 186" stroke={ink} strokeWidth="1.1" opacity="0.65" />
+        {/* Fermi horizontal line */}
+        <path d="M256 124 L360 124" stroke={muted} strokeWidth="1.2" strokeDasharray="4 3" />
+
+        {/* Spin-up curve (right side of zero axis) */}
+        <path
+          d="M308 182 Q314 166 326 158 Q348 148 318 136 Q308 130 308 118 Q336 106 346 96 Q356 88 324 80 Q312 76 308 72"
+          fill={washSoft}
+          stroke={ink}
+          strokeWidth="1.7"
+        />
+
+        {/* Spin-down curve (left side of zero axis) */}
+        <path
+          d="M308 182 Q298 170 282 162 Q264 152 292 140 Q306 132 308 120 Q284 108 272 98 Q262 88 290 80 Q302 76 308 72"
+          fill={wash}
+          stroke={muted}
+          strokeWidth="1.5"
+        />
+
+        {/* Spin labels */}
+        <text x="320" y="183" fill={ink} fontFamily="JetBrains Mono, ui-monospace, monospace" fontSize="7">
+          spin ↑
+        </text>
+        <text x="260" y="183" fill={muted} fontFamily="JetBrains Mono, ui-monospace, monospace" fontSize="7">
+          spin ↓
+        </text>
+
+        {/* Bottom schematic captions */}
+        <text
+          x="36"
+          y="214"
+          fill={muted}
+          fontFamily="JetBrains Mono, ui-monospace, monospace"
+          fontSize="9.6"
+        >
+          vaspkit · ase · xmgrace · vesta
+        </text>
+        <text
+          x="270"
+          y="214"
+          fill={ink}
+          fontFamily="JetBrains Mono, ui-monospace, monospace"
+          fontSize="9.2"
+          opacity="0.82"
+        >
+          mn–ni–o · pdos
+        </text>
+      </svg>
+    </div>
+  );
+}
+

@@ -18,6 +18,7 @@ interface HeaderProps {
 const NAV_LINKS = [
   { label: 'About', href: '#about' },
   { label: 'Projects', href: '#projects' },
+  { label: 'Research', href: '#research' },
   { label: 'Skills', href: '#skills' },
   { label: 'Experience', href: '#experience' },
   { label: 'Education', href: '#education' },
@@ -167,7 +168,7 @@ export function Header({
         </a>
 
         {/* Zone 2: Clean single-line text navigation links with active section indicator */}
-        <nav aria-label="Main" className="hidden md:flex items-center gap-5 lg:gap-6">
+        <nav aria-label="Main" className="hidden min-[880px]:flex items-center gap-5 lg:gap-6">
           {NAV_LINKS.map((link) => {
             const isActive = showScrollProgress && activeSection === link.href.slice(1);
             return (
@@ -265,7 +266,7 @@ export function Header({
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border cursor-pointer shrink-0"
+            className="min-[880px]:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border cursor-pointer shrink-0"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-hairline)',
@@ -282,7 +283,7 @@ export function Header({
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="md:hidden border-t px-5 py-4 flex flex-col gap-1"
+          className="min-[880px]:hidden border-t px-5 py-4 flex flex-col gap-1"
           style={{
             backgroundColor: 'var(--bg-canvas)',
             borderColor: 'var(--border-hairline)',

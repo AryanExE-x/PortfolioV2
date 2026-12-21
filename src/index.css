@@ -36,6 +36,7 @@
   --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-tile: "Space Grotesk", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --ease-io: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
@@ -91,6 +92,14 @@ body {
 
 .font-mono-tabular {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.font-tile {
+  font-family: var(--font-tile);
+  font-weight: 700;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 

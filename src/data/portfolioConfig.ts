@@ -147,7 +147,7 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
       liveUrl: 'https://memoport.vercel.app/',
       imageAlt: 'memoport portable memory handoff diagram transferring structured chat context and handoff.zip between AI agents',
       featured: true,
-      stack: ['JavaScript', 'HTML / CSS', 'Supabase', 'ZIP Engine', 'Lenis'],
+      stack: ['JavaScript', 'HTML / CSS', 'Supabase', 'AI API', 'ZIP Engine', 'Lenis'],
       summary:
         'Built memoport, a portable memory and handoff tool that turns AI conversations into structured, agent-ready ZIP bundles. When a session hits its token limit or you switch between ChatGPT, Claude, Gemini, Cursor, or any coding agent mid-build, memoport preserves your exact cutoff state, decisions, project files, and next steps so the next AI picks up right where you left off.',
       challenge:
@@ -274,6 +274,49 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
         { label: 'Reliability', value: '34 / 34 Passed' },
       ],
       accentColor: '#a1a1aa',
+    },
+  ],
+  research: [
+    {
+      id: 'pdos-mn-ni-o',
+      title: 'Project Density of Structures',
+      subtitle: 'Band-Structure and Projected Density-of-States Analysis of a Mn–Ni–O System Using VASPKIT, ASE and XMGRACE',
+      tagline: 'Electronic-structure post-processing, orbital-projected band analysis, and LPDOS study of a ten-atom Mn–Ni–O cell.',
+      institution: 'Shiv Nadar University',
+      department: 'Computational Materials Science · Dept. of Mechanical Engineering',
+      period: 'May 2026 – June 2026',
+      year: '2026',
+      role: 'Student Research Assistant',
+      repoUrl: 'https://github.com/AryanExE-x/PDOS',
+      pdfUrl: '/assets/aistudio/Research_Report_Mn-Ni-O_Electronic_Structure_7fe6ac12.pdf',
+      pdfPages: 25,
+      imageAlt: 'Orbital-projected band structure and spin-resolved local projected density of states (PDOS) schematic for a Mn-Ni-O cell',
+      tools: ['VASP', 'VASPKIT 1.3.5', 'ASE', 'XMGRACE', 'VESTA', 'WSL2 Ubuntu', 'Python', 'Vim'],
+      summary:
+        'Summer Student Research Assistantship report documenting a repeatable computational materials science workflow for a ten-atom periodic Mn–Ni–O cell (2 Mn, 2 Ni, 6 O). Starting from spin-polarized VASP density functional theory (DFT) outputs, the study extracts orbital-projected band structures and local projected density-of-states (LPDOS) data using VASPKIT, inspects crystal structure geometry and atom ordering in VESTA and ASE, and plots symbol-weighted fat-band and DOS figures in XMGRACE.',
+      methodology:
+        'Set up a WSL2 Ubuntu Linux environment with Anaconda, ASE, and VASPKIT 1.3.5 alongside VESTA and Vim. Verified atom indices across the 10-atom Mn₂Ni₂O₆ cell (Mn: 1–2, Ni: 3–4, O: 5–10), extracted five projected band data sets (Mn dxy/dyz, Ni dxy/dyz, and summed O p orbitals 2–4) via VASPKIT (21 → 216 → 1), computed spin-resolved LPDOS data (11 → 115), and imported all columns into XMGRACE using XYSIZE circle symbols scaled by orbital weight.',
+      highlights: [
+        'Analyzed spin-up and spin-down electronic channels across a ten-atom Mn–Ni–O periodic cell (two Mn, two Ni, and six O atoms).',
+        'Extracted five orbital-projected band data sets via VASPKIT: dxy and dyz for Mn (sites 1–2), dxy and dyz for Ni (sites 3–4), and summed p orbitals (2–4) for oxygen (sites 5–10).',
+        'Computed layer/local projected density of states (LPDOS) to cross-check integrated state peaks against orbital-weighted band dispersion near the Fermi level.',
+        'Configured a reproducible Linux workflow on WSL2 Ubuntu bridging VASP outputs, ASE Python structure scripts, VESTA visual verification, Vim side-by-side file inspection, and XMGRACE XYSIZE fat-band plots.',
+        'Documented practical troubleshooting, limitations (PAW projection-sphere weighting, Hubbard U sensitivity, manual plotting), and a future Python/matplotlib automation checklist inside the 25-page report.',
+      ],
+      specs: [
+        { label: 'System', value: '10-atom Mn₂Ni₂O₆' },
+        { label: 'Projections', value: '5 Band Data Sets' },
+        { label: 'Channels', value: 'Spin-Up + Down' },
+      ],
+      keywords: [
+        'Density Functional Theory',
+        'VASP',
+        'VASPKIT',
+        'Band Structure',
+        'Projected Density of States',
+        'ASE',
+        'Transition-Metal Oxide',
+      ],
     },
   ],
   experience: [

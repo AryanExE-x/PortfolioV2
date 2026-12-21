@@ -3,6 +3,8 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Download,
+  FileText,
   Github,
   Globe,
   Linkedin,
@@ -11,8 +13,9 @@ import {
   Printer,
   X,
 } from 'lucide-react';
-import type { PortfolioConfig, ProjectItem } from '../../types/portfolio';
-import { ProjectSketchArt } from '../sections/ProjectSketchArt';
+import type { PortfolioConfig, ProjectItem, ResearchItem } from '../../types/portfolio';
+import { ProjectSketchArt, ResearchSketchArt } from '../sections/ProjectSketchArt';
+import { PdfViewer } from './PdfViewer';
 
 function ModalShell({
   title,
@@ -156,10 +159,10 @@ export function CaseStudyModal({
           {(project.liveUrl || project.repoUrl || project.inProgress) && (
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               {project.inProgress && (
-                <span className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[7px] border border-red-500/40 bg-red-500/12 text-red-700 dark:text-red-400 font-mono-tabular text-[11px] font-semibold tracking-[0.06em] leading-none uppercase whitespace-nowrap shrink-0">
+                <span className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[7px] border border-amber-500/45 bg-amber-500/12 text-amber-700 dark:text-amber-300 font-tile text-[10.5px] leading-none whitespace-nowrap shrink-0">
                   <span className="relative flex w-2 h-2 shrink-0" aria-hidden="true">
-                    <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
-                    <span className="motion-safe:animate-pulse relative inline-flex rounded-full w-2 h-2 bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
+                    <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+                    <span className="motion-safe:animate-pulse relative inline-flex rounded-full w-2 h-2 bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.85)]" />
                   </span>
                   <span>In Progress</span>
                 </span>
@@ -313,6 +316,160 @@ export function CaseStudyModal({
   );
 }
 
+export function ResearchModal({
+  item,
+  onClose,
+  onOpenPdf,
+}: {
+  item: ResearchItem | null;
+  onClose: () => void;
+  onOpenPdf: (item: ResearchItem) => void;
+}) {
+  if (!item) return null;
+
+  return (
+    <ModalShell
+      title={item.title}
+      subtitle={`${item.institution} · ${item.period} · ${item.role}`}
+      onClose={onClose}
+    >
+      <div className="space-y-8">
+        <div className="sketch-art-frame w-full aspect-[16/9] group">
+          <ResearchSketchArt alt={item.imageAlt} className="p-6 sm:p-8" />
+        </div>
+
+        <div
+          className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
+          <div className="space-y-1.5 min-w-0">
+            <p className="text-[16px] font-medium leading-snug" style={{ color: 'var(--text-primary)' }}>
+              {item.subtitle}
+            </p>
+            <p className="text-[13px]" style={{ color: 'var(--text-muted)' }}>
+              {item.department} <span aria-hidden="true">·</span> {item.tools.join(' / ')}
+            </p>
+          </div>
+          {(item.pdfUrl || item.repoUrl) && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {item.pdfUrl && (
+                <button
+                  type="button"
+                  onClick={() => onOpenPdf(item)}
+                  className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full text-[13.5px] font-medium whitespace-nowrap cursor-pointer transition-opacity hover:opacity-90"
+                  style={{ backgroundColor: 'var(--text-primary)', color: 'var(--bg-canvas)' }}
+                >
+                  <FileText className="w-4 h-4" aria-hidden="true" />
+                  <span>Read PDF{item.pdfPages ? ` (${item.pdfPages}p)` : ''}</span>
+                </button>
+              )}
+              {item.repoUrl && (
+                <a
+                  href={item.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full border text-[13.5px] font-medium whitespace-nowrap transition-opacity hover:opacity-85"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-strong)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  <Github className="w-4 h-4" aria-hidden="true" />
+                  <span>Visit repo</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="case-spec-strip overflow-hidden">
+          <span className="case-spec-tick top-2 left-2 border-t border-l rounded-tl-[2px]" aria-hidden="true" />
+          <span className="case-spec-tick top-2 right-2 border-t border-r rounded-tr-[2px]" aria-hidden="true" />
+          <span className="case-spec-tick bottom-2 left-2 border-b border-l rounded-bl-[2px]" aria-hidden="true" />
+          <span className="case-spec-tick bottom-2 right-2 border-b border-r rounded-br-[2px]" aria-hidden="true" />
+
+          <dl className="grid grid-cols-1 sm:grid-cols-3">
+            {item.specs.map((spec, idx) => (
+              <div
+                key={spec.label}
+                className="case-spec-cell px-5 py-4 sm:py-[18px] flex flex-col justify-between gap-2.5"
+              >
+                <dt className="flex items-baseline justify-between gap-3">
+                  <span
+                    className="text-[12px] font-medium leading-none tracking-[0.01em]"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    {spec.label}
+                  </span>
+                  <span
+                    className="font-mono-tabular text-[11px] leading-none opacity-45"
+                    style={{ color: 'var(--text-muted)' }}
+                    aria-hidden="true"
+                  >
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                </dt>
+                <dd
+                  className="font-display text-[17.5px] sm:text-[18.5px] font-semibold tracking-[-0.01em] leading-[1.2] tabular-nums"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  <MetricValue value={spec.value} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div className="space-y-6 text-[15px] leading-[1.7]" style={{ color: 'var(--text-secondary)' }}>
+          <div>
+            <h3 className="font-display text-[15px] font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
+              Abstract & Overview
+            </h3>
+            <p>{item.summary}</p>
+          </div>
+
+          <div>
+            <h3 className="font-display text-[15px] font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
+              Methodology & Workflow
+            </h3>
+            <p>{item.methodology}</p>
+          </div>
+
+          <div>
+            <h3 className="font-display text-[15px] font-semibold mb-2.5" style={{ color: 'var(--text-primary)' }}>
+              Key Contributions & Findings
+            </h3>
+            <ul className="space-y-2">
+              {item.highlights.map((highlight) => (
+                <li key={highlight} className="flex items-start gap-2.5">
+                  <span
+                    className="mt-2 w-1.5 h-1.5 rounded-full shrink-0"
+                    style={{ backgroundColor: 'var(--text-primary)' }}
+                    aria-hidden="true"
+                  />
+                  <span>{highlight}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div
+            className="pt-5 border-t text-[13px]"
+            style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-muted)' }}
+          >
+            <strong className="font-medium" style={{ color: 'var(--text-primary)' }}>
+              Keywords:{' '}
+            </strong>
+            <span>{item.keywords.join(' · ')}</span>
+          </div>
+        </div>
+      </div>
+    </ModalShell>
+  );
+}
+
 export function ProjectsArchiveModal({
   open,
   projects,
@@ -384,7 +541,7 @@ export function ProjectsArchiveModal({
                   <circle cx="90" cy="27" r="10.5" fill="#FFA000" />
                   <path d="M85.2 26.5 A5.8 5.8 0 0 1 90.6 20.8" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" />
                 </svg>
-                <span className="-mt-[1px] inline-flex items-center px-1.5 py-[2px] rounded-[5px] border border-amber-500/50 dark:border-amber-400/55 bg-amber-50 dark:bg-[#191408] text-amber-700 dark:text-amber-300 font-mono-tabular text-[9px] font-bold tracking-[0.1em] leading-none uppercase">
+                <span className="-mt-[1px] inline-flex items-center px-1.5 py-[2.5px] rounded-[5px] border border-amber-500/50 dark:border-amber-400/55 bg-amber-50 dark:bg-[#191408] text-amber-700 dark:text-amber-300 font-tile text-[9px] tracking-[0.11em] leading-none">
                   TOP
                 </span>
               </div>
@@ -416,9 +573,9 @@ export function ProjectsArchiveModal({
                       aria-hidden="true"
                     />
                     <span className="truncate">{project.title}</span>
-                    <span className="inline-flex items-center gap-0.5 px-1.5 py-[3px] rounded-[5px] border border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 font-mono-tabular text-[9.5px] font-semibold tracking-[0.06em] leading-none uppercase shrink-0">
+                    <span className="inline-flex items-center gap-0.5 px-1.5 py-[3.5px] rounded-[5px] border border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 font-tile text-[9.5px] leading-none shrink-0">
                       <span>LIVE</span>
-                      <ArrowUpRight className="w-2.5 h-2.5 stroke-[2.2]" aria-hidden="true" />
+                      <ArrowUpRight className="w-2.5 h-2.5 stroke-[2.4]" aria-hidden="true" />
                     </span>
                   </a>
                 ) : project.repoUrl ? (
@@ -429,19 +586,19 @@ export function ProjectsArchiveModal({
                     className="inline-flex items-center gap-1.5 hover:opacity-80 min-w-0"
                   >
                     <span className="truncate">{project.title}</span>
-                    <span className="inline-flex items-center gap-0.5 px-1.5 py-[3px] rounded-[5px] border border-amber-500/45 bg-amber-500/12 text-amber-700 dark:text-amber-300 font-mono-tabular text-[9.5px] font-semibold tracking-[0.06em] leading-none uppercase shrink-0">
+                    <span className="inline-flex items-center gap-0.5 px-1.5 py-[3.5px] rounded-[5px] border border-zinc-500/35 dark:border-zinc-400/30 bg-zinc-500/10 dark:bg-zinc-400/12 text-zinc-700 dark:text-zinc-300 font-tile text-[9.5px] leading-none shrink-0">
                       <span>REPO</span>
-                      <ArrowUpRight className="w-2.5 h-2.5 stroke-[2.2]" aria-hidden="true" />
+                      <ArrowUpRight className="w-2.5 h-2.5 stroke-[2.4]" aria-hidden="true" />
                     </span>
                   </a>
                 ) : project.inProgress ? (
                   <span className="inline-flex items-center gap-1.5 min-w-0">
                     <span className="relative flex w-2 h-2 shrink-0" aria-hidden="true">
-                      <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
-                      <span className="motion-safe:animate-pulse relative inline-flex rounded-full w-2 h-2 bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
+                      <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+                      <span className="motion-safe:animate-pulse relative inline-flex rounded-full w-2 h-2 bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.85)]" />
                     </span>
                     <span className="truncate">{project.title}</span>
-                    <span className="inline-flex items-center px-1.5 py-[3px] rounded-[5px] border border-red-500/40 bg-red-500/12 text-red-700 dark:text-red-400 font-mono-tabular text-[9.5px] font-semibold tracking-[0.05em] leading-none uppercase whitespace-nowrap shrink-0">
+                    <span className="inline-flex items-center px-1.5 py-[3.5px] rounded-[5px] border border-amber-500/45 bg-amber-500/12 text-amber-700 dark:text-amber-300 font-tile text-[9.5px] leading-none whitespace-nowrap shrink-0">
                       In Progress
                     </span>
                   </span>
@@ -752,6 +909,62 @@ export function ResumeModal({
             className="p-6 sm:p-10"
           />
         </div>
+      </div>
+    </ModalShell>
+  );
+}
+
+export function ResearchPdfModal({
+  item,
+  onClose,
+  onBackToOverview,
+}: {
+  item: ResearchItem | null;
+  onClose: () => void;
+  onBackToOverview?: () => void;
+}) {
+  if (!item || !item.pdfUrl) return null;
+
+  return (
+    <ModalShell
+      title={`${item.title} — Paper PDF`}
+      subtitle={`${item.institution} · ${item.period}${item.pdfPages ? ` · ${item.pdfPages} pages` : ''}`}
+      maxWidth="max-w-[900px]"
+      onClose={onClose}
+    >
+      <div className="space-y-4">
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
+          <div className="flex flex-wrap items-center gap-3 min-w-0">
+            {onBackToOverview && (
+              <button
+                type="button"
+                onClick={onBackToOverview}
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium cursor-pointer transition-colors hover:text-[var(--text-primary)] whitespace-nowrap"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Back to overview</span>
+              </button>
+            )}
+            <p className="text-[13px] truncate" style={{ color: 'var(--text-muted)' }}>
+              {item.role} <span aria-hidden="true">·</span> {item.department}
+            </p>
+          </div>
+          <a
+            href={item.pdfUrl}
+            download
+            className="inline-flex items-center gap-2 h-9 px-4 rounded-full text-[13px] font-medium whitespace-nowrap shrink-0 transition-opacity hover:opacity-90"
+            style={{ backgroundColor: 'var(--text-primary)', color: 'var(--bg-canvas)' }}
+          >
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Download PDF</span>
+          </a>
+        </div>
+
+        <PdfViewer url={item.pdfUrl} title={item.title} />
       </div>
     </ModalShell>
   );

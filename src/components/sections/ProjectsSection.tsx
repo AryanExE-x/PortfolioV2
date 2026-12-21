@@ -117,7 +117,7 @@ export function ProjectsSection({
                     strokeLinecap="round"
                   />
                 </svg>
-                <span className="-mt-[1px] inline-flex items-center px-1.5 py-[2.5px] rounded-[5px] border border-amber-500/50 dark:border-amber-400/55 bg-amber-50 dark:bg-[#191408] text-amber-700 dark:text-amber-300 font-mono-tabular text-[9.5px] font-bold tracking-[0.1em] leading-none uppercase shadow-[0_2px_10px_rgba(245,158,11,0.22)]">
+                <span className="-mt-[1px] inline-flex items-center px-1.5 py-[3px] rounded-[5px] border border-amber-500/50 dark:border-amber-400/55 bg-amber-50 dark:bg-[#191408] text-amber-700 dark:text-amber-300 font-tile text-[9.5px] tracking-[0.11em] leading-none shadow-[0_2px_10px_rgba(245,158,11,0.22)]">
                   TOP
                 </span>
               </div>
@@ -149,9 +149,9 @@ export function ProjectsSection({
                     )}
                     <span className="truncate">{project.title}</span>
                     {!project.liveUrl.includes('example.com') ? (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-[3px] rounded-[5px] border border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 font-mono-tabular text-[10px] font-semibold tracking-[0.06em] leading-none uppercase shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2 py-[3.5px] rounded-[5px] border border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 font-tile text-[10px] leading-none shrink-0">
                         <span>LIVE</span>
-                        <ArrowUpRight className="w-2.5 h-2.5 stroke-[2.2]" aria-hidden="true" />
+                        <ArrowUpRight className="w-2.5 h-2.5 stroke-[2.4]" aria-hidden="true" />
                       </span>
                     ) : (
                       <ArrowUpRight className="w-3.5 h-3.5 opacity-60 shrink-0" />
@@ -166,9 +166,9 @@ export function ProjectsSection({
                     style={{ color: 'var(--text-primary)' }}
                   >
                     <span className="truncate">{project.title}</span>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-[3px] rounded-[5px] border border-amber-500/45 bg-amber-500/12 text-amber-700 dark:text-amber-300 font-mono-tabular text-[10px] font-semibold tracking-[0.06em] leading-none uppercase shrink-0">
+                    <span className="inline-flex items-center gap-1 px-2 py-[3.5px] rounded-[5px] border border-zinc-500/35 dark:border-zinc-400/30 bg-zinc-500/10 dark:bg-zinc-400/12 text-zinc-700 dark:text-zinc-300 font-tile text-[10px] leading-none shrink-0">
                       <span>REPO</span>
-                      <ArrowUpRight className="w-2.5 h-2.5 stroke-[2.2]" aria-hidden="true" />
+                      <ArrowUpRight className="w-2.5 h-2.5 stroke-[2.4]" aria-hidden="true" />
                     </span>
                   </a>
                 ) : project.inProgress ? (
@@ -179,11 +179,11 @@ export function ProjectsSection({
                     style={{ color: 'var(--text-primary)' }}
                   >
                     <span className="relative flex w-2 h-2 shrink-0" aria-hidden="true">
-                      <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
-                      <span className="motion-safe:animate-pulse relative inline-flex rounded-full w-2 h-2 bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
+                      <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+                      <span className="motion-safe:animate-pulse relative inline-flex rounded-full w-2 h-2 bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.85)]" />
                     </span>
                     <span className="truncate">{project.title}</span>
-                    <span className="inline-flex items-center px-1.5 py-[3px] rounded-[5px] border border-red-500/40 bg-red-500/12 text-red-700 dark:text-red-400 font-mono-tabular text-[10px] font-semibold tracking-[0.05em] leading-none uppercase whitespace-nowrap shrink-0">
+                    <span className="inline-flex items-center px-2 py-[3.5px] rounded-[5px] border border-amber-500/45 bg-amber-500/12 text-amber-700 dark:text-amber-300 font-tile text-[10px] leading-none whitespace-nowrap shrink-0">
                       In Progress
                     </span>
                   </button>
