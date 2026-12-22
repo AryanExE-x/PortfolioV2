@@ -9,7 +9,7 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
   availability: 'Open to work',
   birthDateIso: '2004-05-14T00:00:00.000Z',
   avatarUrl: '/assets/aistudio/profilePortfolio_3f203bdb.jpeg',
-  email: 'contact.aryan.p@gmail.com',
+  email: 'contact@aryanp.dev',
   aboutLines: [
     'Hey, I’m Aryan.',
     'a computer science student passionate about full-stack development, AI, and problem-solving.',
@@ -130,7 +130,7 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
     {
       id: 'mail',
       label: 'Mail',
-      url: 'https://mail.google.com/mail/?view=cm&fs=1&to=contact.aryan.p%40gmail.com',
+      url: 'https://mail.google.com/mail/?view=cm&fs=1&to=contact%40aryanp.dev',
     },
     { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/iamaryanp' },
     { id: 'github', label: 'GitHub', url: 'https://github.com/AryanExE-x' },

@@ -72,7 +72,7 @@ test('Postgres permissions, duplicate submissions, email retry and dashboard lin
   assert.equal(mail.length,2);
   assert.deepEqual(mail[0],mail[1]);
   assert.equal(mail[0].idempotency,'portfolio-call/' + id);
-  assert.deepEqual(mail[0].body.to,['contact.aryan.p@gmail.com']);
+  assert.deepEqual(mail[0].body.to,['contact@aryanp.dev']);
   assert.ok(mail[0].body.text.includes('filter=id%3Aeq%3A'+id));
   assert.ok(mail[0].body.text.includes('Designer'));
 });

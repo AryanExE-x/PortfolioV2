@@ -646,7 +646,7 @@ function ClassicResumeDocument({
     config.socials.find((s) => s.id === 'linkedin')?.url || 'https://www.linkedin.com/in/iamaryanp';
   const githubUrl =
     config.socials.find((s) => s.id === 'github')?.url || 'https://github.com/AryanExE-x';
-  const portfolioUrl = 'https://aryannn.vercel.app';
+  const portfolioUrl = 'https://aryanp.dev';
   const formattedLocation = config.location.replace(/\s*·\s*/g, ', ');
 
   const resumeProjects = config.projects.slice(0, 4).map((project, idx) => {

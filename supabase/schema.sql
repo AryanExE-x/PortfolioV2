@@ -130,7 +130,7 @@ begin
           'application/json',
           jsonb_build_object(
             'from', coalesce(sender, 'Aryan Portfolio <onboarding@resend.dev>'),
-            'to', jsonb_build_array('contact.aryan.p@gmail.com'),
+            'to', jsonb_build_array('contact@aryanp.dev'),
             'subject', 'Portfolio call request / ' || left(inquiry.id::text, 8),
             'text', 'View this request in Supabase' || E'\n' || dashboard || inquiry.id
               || E'\n\nName: ' || inquiry.name || E'\nEmail: ' || inquiry.email

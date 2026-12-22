@@ -25,7 +25,7 @@ The setup is already deployed. To recreate it, first apply [schema.sql](./supaba
 
 ## Email notifications
 
-[Supabase Cron](https://supabase.com/dashboard/project/vtzopjswabfwmzefggaf/integrations/cron/jobs) runs `portfolio-call-notifications` every minute. It processes up to five queued requests per run. Resend sends one plain-text message per request to **contact.aryan.p@gmail.com** with the details, ID and a link filtered to the request. Sign in to Supabase to open the link.
+[Supabase Cron](https://supabase.com/dashboard/project/vtzopjswabfwmzefggaf/integrations/cron/jobs) runs `portfolio-call-notifications` every minute. It processes up to five queued requests per run. Resend sends one plain-text message per request to **contact@aryanp.dev** with the details, ID and a link filtered to the request. Sign in to Supabase to open the link.
 
 [Supabase Vault](https://supabase.com/dashboard/project/vtzopjswabfwmzefggaf/integrations/vault/secrets) holds the private settings.
 

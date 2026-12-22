@@ -87,18 +87,18 @@ test('isValidSafeUrl blocks javascript URIs and allows https/mailto/relative', (
 });
 
 test('Gmail compose helpers target web on desktop and native app on iOS/Android', () => {
-  const email = 'contact.aryan.p@gmail.com';
+  const email = 'contact@aryanp.dev';
   const webUrl = buildGmailWebComposeUrl(email);
   assert.equal(
     webUrl,
-    'https://mail.google.com/mail/?view=cm&fs=1&to=contact.aryan.p%40gmail.com',
+    'https://mail.google.com/mail/?view=cm&fs=1&to=contact%40aryanp.dev',
   );
 
   const iosUrl = buildGmailAppComposeUrl(email, 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)');
-  assert.equal(iosUrl, 'googlegmail:///co?to=contact.aryan.p%40gmail.com');
+  assert.equal(iosUrl, 'googlegmail:///co?to=contact%40aryanp.dev');
 
   const androidUrl = buildGmailAppComposeUrl(email, 'Mozilla/5.0 (Linux; Android 14; Pixel 8)');
-  assert.ok(androidUrl.startsWith('intent://co?to=contact.aryan.p%40gmail.com#Intent;scheme=googlegmail;package=com.google.android.gm;S.browser_fallback_url='));
+  assert.ok(androidUrl.startsWith('intent://co?to=contact%40aryanp.dev#Intent;scheme=googlegmail;package=com.google.android.gm;S.browser_fallback_url='));
   assert.ok(androidUrl.includes(encodeURIComponent(webUrl)));
 
   assert.equal(isMobileDeviceForGmail('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', false), false);
