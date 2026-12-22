@@ -288,7 +288,7 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
       year: '2026',
       role: 'Student Research Assistant',
       repoUrl: 'https://github.com/AryanExE-x/PDOS',
-      pdfUrl: '/assets/aistudio/Research_Report_Mn-Ni-O_Electronic_Structure_7fe6ac12.pdf',
+      pdfUrl: '/assets/aistudio/Research_Report_Mn-Ni-O_Electronic_Structure_Final_10c284e7.pdf',
       pdfPages: 25,
       imageAlt: 'Orbital-projected band structure and spin-resolved local projected density of states (PDOS) schematic for a Mn-Ni-O cell',
       tools: ['VASP', 'VASPKIT 1.3.5', 'ASE', 'XMGRACE', 'VESTA', 'WSL2 Ubuntu', 'Python', 'Vim'],
