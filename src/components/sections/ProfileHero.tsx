@@ -121,30 +121,33 @@ export function ProfileHero({
       {/* Profile row */}
       <section aria-label="Profile" className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
         <div className="flex items-start gap-5">
-          <div
-            className="w-24 h-24 sm:w-[104px] sm:h-[104px] rounded-2xl overflow-hidden border shrink-0 shadow-sm"
-            style={{
-              borderColor: 'var(--border-strong)',
-              backgroundColor: 'var(--bg-subtle)',
-            }}
-          >
-            {avatarFailed ? (
-              <div className="w-full h-full flex items-center justify-center font-display text-2xl font-semibold bg-gradient-to-br from-zinc-800 via-zinc-900 to-black text-white">
-                {config.fullName
-                  .split(' ')
-                  .map((p) => p[0])
-                  .join('')
-                  .slice(0, 2)}
-              </div>
-            ) : (
-              <img
-                src={config.avatarUrl}
-                alt={config.fullName}
-                referrerPolicy="no-referrer"
-                onError={() => setAvatarFailed(true)}
-                className="w-full h-full object-cover object-[50%_54%] scale-[1.08]"
-              />
-            )}
+          <div className="sketchy-card w-[102px] h-[102px] sm:w-[112px] sm:h-[112px] p-[4px] shrink-0">
+            <div
+              className="w-full h-full overflow-hidden border"
+              style={{
+                borderRadius: '12px 18px 10px 20px / 18px 10px 20px 12px',
+                borderColor: 'var(--border-hairline)',
+                backgroundColor: 'var(--bg-subtle)',
+              }}
+            >
+              {avatarFailed ? (
+                <div className="w-full h-full flex items-center justify-center font-display text-2xl font-semibold bg-gradient-to-br from-zinc-800 via-zinc-900 to-black text-white">
+                  {config.fullName
+                    .split(' ')
+                    .map((p) => p[0])
+                    .join('')
+                    .slice(0, 2)}
+                </div>
+              ) : (
+                <img
+                  src={config.avatarUrl}
+                  alt={config.fullName}
+                  referrerPolicy="no-referrer"
+                  onError={() => setAvatarFailed(true)}
+                  className="w-full h-full object-cover object-[50%_54%] scale-[1.08]"
+                />
+              )}
+            </div>
           </div>
 
           <div className="min-w-0 pt-1">

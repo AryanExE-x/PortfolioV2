@@ -38,6 +38,8 @@ export function useSmoothScroll() {
       },
     });
 
+    const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
+
     const onClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       const anchor = target?.closest('a[href^="#"]') as HTMLAnchorElement | null;
@@ -45,9 +47,13 @@ export function useSmoothScroll() {
       const href = anchor.getAttribute('href');
       if (!href || href.length < 2) return;
 
+      const isCompact =
+        window.innerWidth < 880 || window.matchMedia('(pointer: coarse)').matches;
+      const duration = isCompact ? 0.28 : 0.42;
+
       if (href === '#top' || href === '#about') {
         e.preventDefault();
-        lenis.scrollTo(0, { duration: 1.0 });
+        lenis.scrollTo(0, { duration, easing: easeOutQuart, force: true });
         return;
       }
 
@@ -55,7 +61,11 @@ export function useSmoothScroll() {
       if (!destEl) return;
 
       e.preventDefault();
-      lenis.scrollTo(destEl, { offset: -72, duration: 1.0 });
+      const targetY = Math.max(
+        0,
+        Math.round(destEl.getBoundingClientRect().top + window.scrollY - 68)
+      );
+      lenis.scrollTo(targetY, { duration, easing: easeOutQuart, force: true });
     };
 
     document.addEventListener('click', onClick);

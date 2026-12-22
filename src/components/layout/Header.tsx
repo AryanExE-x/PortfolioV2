@@ -297,7 +297,7 @@ export function Header({
                 href={link.href}
                 aria-current={isActive ? 'location' : undefined}
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-2.5 text-[15px] font-medium border-b last:border-b-0 flex items-center justify-between"
+                className="py-2.5 text-[15px] font-medium border-b last:border-b-0 flex items-center justify-between touch-manipulation"
                 style={{
                   color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
                   borderColor: 'var(--border-hairline)',

@@ -8,10 +8,10 @@ interface DitherBannerProps {
 }
 
 /**
- * Monochrome animated nature banners:
- * - top: Black Japanese sumi-e cherry blossom tree with falling tumbling petals
+ * Monochrome editorial nature banners:
+ * - top: Japanese sumi-e cherry blossom branch with live wind sway, moon, and drifting petals
  * - bottom: Grass meadow with swaying wildflowers and petals drifting away with wind
- * Both fade seamlessly into the main body canvas and pause automatically off-screen.
+ * Both fade seamlessly into the main body canvas with minimal scroll overhead.
  */
 export function DitherBanner({ theme, position }: DitherBannerProps) {
   if (position === 'top') {

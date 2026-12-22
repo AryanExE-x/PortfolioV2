@@ -150,8 +150,8 @@ export default function App() {
       typeof window !== 'undefined' &&
       (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768);
 
-    // Cleanly cancel any in-flight mobile veil, WAAPI animation, or desktop View Transition
-    // so rapid taps always register without getting blocked or choppy
+    // Cleanly cancel any in-flight veil, WAAPI animation, or View Transition
+    // so rapid clicks stay responsive and crisp
     if (activeVeilRef.current) {
       window.clearTimeout(activeVeilRef.current.timer);
       activeVeilRef.current.el.remove();
@@ -195,10 +195,7 @@ export default function App() {
       return;
     }
 
-    const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
-
-    // Mobile/touch & fallback path: lightweight GPU-composited fade veil over instant theme flip
-    // (avoids heavy full-page View Transition snapshots and lets the sun/moon icon cross-rotate live)
+    // Fallback fade veil for touch/mobile or browsers without View Transitions
     if (isTouchOrMobile || !doc.startViewTransition) {
       root.classList.remove('vt-active');
       const veil = document.createElement('div');
@@ -213,7 +210,7 @@ export default function App() {
         if (activeVeilRef.current?.el === veil) {
           activeVeilRef.current = null;
         }
-      }, 280);
+      }, 260);
       activeVeilRef.current = { el: veil, timer };
       return;
     }
@@ -239,11 +236,12 @@ export default function App() {
         Math.max(y, window.innerHeight - y)
       )
     );
-    const duration = 480;
 
-    // Desktop fine-pointer circular View Transition reveal:
-    // Freeze non-essential transitions, SVG-filter repaints, and background canvas loops
-    // so 100% of GPU compositor bandwidth drives the faster circular reveal.
+    // Signature circular reveal with a crisper 340ms curve (removes the sluggish half-second tail)
+    // while canvas physics keep advancing smoothly so animations never stall or jump afterward.
+    const duration = 340;
+    const easing = 'cubic-bezier(0.25, 0.9, 0.32, 1)';
+
     root.classList.add('vt-active');
 
     try {
