@@ -17,6 +17,8 @@ import type { PortfolioConfig, ProjectItem, ResearchItem } from '../../types/por
 import { ProjectSketchArt, ResearchSketchArt } from '../sections/ProjectSketchArt';
 import { PdfViewer } from './PdfViewer';
 
+let activeModalLockCount = 0;
+
 function ModalShell({
   title,
   subtitle,
@@ -35,17 +37,24 @@ function ModalShell({
       if (e.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    activeModalLockCount += 1;
+    if (activeModalLockCount === 1) {
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    }
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prevOverflow;
+      activeModalLockCount = Math.max(0, activeModalLockCount - 1);
+      if (activeModalLockCount === 0) {
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+      }
     };
   }, [onClose]);
 
   return (
     <div
-      className="no-print fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-6 bg-black/72 backdrop-blur-sm"
+      className="no-print fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-6 bg-black/72 backdrop-blur-sm overscroll-contain"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -54,7 +63,7 @@ function ModalShell({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative z-10 animate-dialog-in w-full ${maxWidth} max-h-[90vh] rounded-2xl border flex flex-col overflow-hidden`}
+        className={`relative z-10 animate-dialog-in w-full ${maxWidth} max-h-[90dvh] rounded-2xl border flex flex-col overflow-hidden`}
         style={{
           backgroundColor: 'var(--bg-canvas)',
           borderColor: 'var(--border-strong)',
@@ -62,7 +71,7 @@ function ModalShell({
         }}
       >
         <div
-          className="px-6 py-4 border-b flex items-center justify-between gap-4 shrink-0"
+          className="px-5 sm:px-6 py-4 border-b flex items-center justify-between gap-4 shrink-0"
           style={{ borderColor: 'var(--border-hairline)' }}
         >
           <div className="min-w-0">
@@ -93,7 +102,7 @@ function ModalShell({
           </button>
         </div>
 
-        <div className="overflow-y-auto p-6 sm:p-8">{children}</div>
+        <div className="overflow-y-auto overscroll-contain p-5 sm:p-8">{children}</div>
       </div>
     </div>
   );

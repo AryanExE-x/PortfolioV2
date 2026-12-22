@@ -60,7 +60,10 @@ export function SnowfallOverlay({ theme }: SnowfallOverlayProps) {
     resize();
     window.addEventListener('resize', resize, { passive: true });
 
-    const count = Math.min(64, Math.max(32, Math.round(width / 26)));
+    const isCompact = width < 768;
+    const count = isCompact
+      ? Math.min(26, Math.max(16, Math.round(width / 20)))
+      : Math.min(64, Math.max(32, Math.round(width / 26)));
     const flakes: Flake[] = Array.from({ length: count }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,

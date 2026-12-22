@@ -13,11 +13,51 @@ export function useSmoothScroll() {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
+    const isTouchOrCompact =
+      window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 880;
+
+    const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
+
+    if (isTouchOrCompact) {
+      // Native hardware-accelerated touch scrolling (120Hz ProMotion) with zero rAF fighting
+      const onMobileClick = (e: MouseEvent) => {
+        const target = e.target as HTMLElement | null;
+        const anchor = target?.closest('a[href^="#"]') as HTMLAnchorElement | null;
+        if (!anchor) return;
+        const href = anchor.getAttribute('href');
+        if (!href || href.length < 2) return;
+
+        if (href === '#top' || href === '#about') {
+          e.preventDefault();
+          window.requestAnimationFrame(() => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+          return;
+        }
+
+        const destEl = document.getElementById(href.slice(1));
+        if (!destEl) return;
+
+        e.preventDefault();
+        window.requestAnimationFrame(() => {
+          const targetY = Math.max(
+            0,
+            Math.round(destEl.getBoundingClientRect().top + window.scrollY - 68)
+          );
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        });
+      };
+
+      document.addEventListener('click', onMobileClick);
+      return () => {
+        document.removeEventListener('click', onMobileClick);
+      };
+    }
+
     const lenis = new Lenis({
       lerp: 0.095,
       smoothWheel: true,
       wheelMultiplier: 0.95,
-      touchMultiplier: 1.25,
       syncTouch: false,
       autoRaf: true,
       prevent: (node) => {
@@ -38,8 +78,6 @@ export function useSmoothScroll() {
       },
     });
 
-    const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
-
     const onClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       const anchor = target?.closest('a[href^="#"]') as HTMLAnchorElement | null;
@@ -47,13 +85,9 @@ export function useSmoothScroll() {
       const href = anchor.getAttribute('href');
       if (!href || href.length < 2) return;
 
-      const isCompact =
-        window.innerWidth < 880 || window.matchMedia('(pointer: coarse)').matches;
-      const duration = isCompact ? 0.28 : 0.42;
-
       if (href === '#top' || href === '#about') {
         e.preventDefault();
-        lenis.scrollTo(0, { duration, easing: easeOutQuart, force: true });
+        lenis.scrollTo(0, { duration: 0.42, easing: easeOutQuart, force: true });
         return;
       }
 
@@ -65,7 +99,7 @@ export function useSmoothScroll() {
         0,
         Math.round(destEl.getBoundingClientRect().top + window.scrollY - 68)
       );
-      lenis.scrollTo(targetY, { duration, easing: easeOutQuart, force: true });
+      lenis.scrollTo(targetY, { duration: 0.42, easing: easeOutQuart, force: true });
     };
 
     document.addEventListener('click', onClick);

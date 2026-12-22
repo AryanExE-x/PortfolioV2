@@ -2,6 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
   --bg-outer: #f0f2f5;
   --bg-canvas: #fafbfc;
   --bg-surface: #ffffff;
@@ -41,6 +42,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --bg-outer: #040507;
   --bg-canvas: #08090c;
   --bg-surface: #0e1015;
@@ -83,7 +85,8 @@ body {
   background-color: var(--bg-outer);
   color: var(--text-primary);
   font-family: var(--font-body);
-  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-overflow-scrolling: touch;
 }
 
 .font-display {
@@ -182,23 +185,47 @@ body {
 }
 
 .header-wave-backdrop {
-  background-color: var(--header-bg);
+  background-color: rgba(250, 251, 252, 0.96);
   background-image: linear-gradient(
     110deg,
-    rgba(250, 251, 252, 0.86) 0%,
-    rgba(232, 234, 238, 0.78) 50%,
-    rgba(250, 251, 252, 0.86) 100%
+    rgba(250, 251, 252, 0.96) 0%,
+    rgba(238, 240, 244, 0.94) 50%,
+    rgba(250, 251, 252, 0.96) 100%
   );
 }
 
 .dark .header-wave-backdrop {
-  background-color: var(--header-bg);
+  background-color: rgba(8, 9, 12, 0.96);
   background-image: linear-gradient(
     110deg,
-    rgba(8, 9, 12, 0.86) 0%,
-    rgba(24, 26, 32, 0.78) 50%,
-    rgba(8, 9, 12, 0.86) 100%
+    rgba(8, 9, 12, 0.96) 0%,
+    rgba(20, 22, 28, 0.94) 50%,
+    rgba(8, 9, 12, 0.96) 100%
   );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .header-wave-backdrop {
+    background-color: var(--header-bg);
+    background-image: linear-gradient(
+      110deg,
+      rgba(250, 251, 252, 0.86) 0%,
+      rgba(232, 234, 238, 0.78) 50%,
+      rgba(250, 251, 252, 0.86) 100%
+    );
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  .dark .header-wave-backdrop {
+    background-color: var(--header-bg);
+    background-image: linear-gradient(
+      110deg,
+      rgba(8, 9, 12, 0.86) 0%,
+      rgba(24, 26, 32, 0.78) 50%,
+      rgba(8, 9, 12, 0.86) 100%
+    );
+  }
 }
 
 /* GPU-composited ambient audio spectrum bars */
@@ -356,9 +383,6 @@ body {
   border: 1.65px solid var(--text-primary);
   background-color: var(--bg-surface);
   box-shadow: var(--shadow-project);
-  filter: url(#ink-edge);
-  transform: translateZ(0);
-  backface-visibility: hidden;
   transition: box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.2s ease;
 }
@@ -382,9 +406,15 @@ body {
   border-radius: var(--wob);
   border: 1px dashed var(--border-strong);
   pointer-events: none;
-  filter: url(#ink-edge);
-  transform: translateZ(0);
-  backface-visibility: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sketchy-card::before,
+  .sketch-art-frame::after {
+    filter: url(#ink-edge);
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
 }
 
 /* Unified drafting-sheet spec strip inside project case study modal */
@@ -728,7 +758,7 @@ html.vt-active *::after {
   will-change: opacity;
   transform: translateZ(0);
   backface-visibility: hidden;
-  animation: theme-veil-out 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: theme-veil-out 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

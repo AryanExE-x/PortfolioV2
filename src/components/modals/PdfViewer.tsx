@@ -188,7 +188,7 @@ export function PdfViewer({ url, title }: PdfViewerProps) {
       ref={scrollContainerRef}
       role="region"
       aria-label={`${title} document viewer`}
-      className="w-full h-[70vh] min-h-[420px] max-h-[780px] overflow-y-auto overflow-x-hidden rounded-lg border px-3 sm:px-6 py-5 sm:py-6 flex flex-col items-center gap-5"
+      className="w-full h-[65dvh] sm:h-[70dvh] min-h-[300px] max-h-[780px] overflow-y-auto overflow-x-hidden overscroll-contain rounded-lg border px-3 sm:px-6 py-5 sm:py-6 flex flex-col items-center gap-5"
       style={{
         backgroundColor: 'var(--bg-subtle)',
         borderColor: 'var(--border-hairline)',

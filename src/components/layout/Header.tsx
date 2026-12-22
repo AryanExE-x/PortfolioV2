@@ -148,11 +148,10 @@ export function Header({
   return (
     <header
       ref={headerRef}
-      className="no-print sticky top-0 z-50 w-full backdrop-blur-md border-b header-wave-backdrop"
+      className="no-print fixed top-0 inset-x-0 z-50 w-full border-b header-wave-backdrop"
       style={{
         borderColor: 'var(--border-hairline)',
-        transform: 'translateZ(0)',
-        willChange: 'transform',
+        paddingTop: 'env(safe-area-inset-top)',
       }}
     >
       <div className="mx-auto max-w-[920px] h-16 px-5 sm:px-8 flex items-center justify-between gap-3 sm:gap-6">

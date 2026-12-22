@@ -47,6 +47,19 @@ function loadInitialTheme(): ThemeMode {
   return 'dark';
 }
 
+function syncBrowserChromeTheme(mode: ThemeMode) {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  root.style.colorScheme = mode;
+  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    document.head.appendChild(meta);
+  }
+  meta.content = mode === 'dark' ? '#08090c' : '#fafbfc';
+}
+
 export default function App() {
   const config = DEFAULT_PORTFOLIO_CONFIG;
   const [drawings, setDrawings] = useState<DrawboardEntry[]>([]);
@@ -88,11 +101,12 @@ export default function App() {
     return () => window.clearTimeout(id);
   }, [toast]);
 
-  // Apply theme class to <html>
+  // Apply theme class, color-scheme, and browser toolbar theme-color to <html>
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') root.classList.add('dark');
     else root.classList.remove('dark');
+    syncBrowserChromeTheme(theme);
     try {
       window.localStorage.setItem(STORAGE_THEME_KEY, theme);
     } catch {
@@ -172,6 +186,7 @@ export default function App() {
 
     const applyDomAndState = (sync: boolean) => {
       root.classList.toggle('dark', next === 'dark');
+      syncBrowserChromeTheme(next);
       if (sync) {
         flushSync(() => {
           setTheme(next);
@@ -195,7 +210,7 @@ export default function App() {
       return;
     }
 
-    // Fallback fade veil for touch/mobile or browsers without View Transitions
+    // Fallback crisp fade veil for touch/mobile or browsers without View Transitions
     if (isTouchOrMobile || !doc.startViewTransition) {
       root.classList.remove('vt-active');
       const veil = document.createElement('div');
@@ -203,14 +218,14 @@ export default function App() {
       veil.setAttribute('aria-hidden', 'true');
       veil.style.backgroundColor = previous === 'dark' ? '#08090c' : '#fafbfc';
       document.body.appendChild(veil);
-      applyDomAndState(false);
+      applyDomAndState(true);
 
       const timer = window.setTimeout(() => {
         veil.remove();
         if (activeVeilRef.current?.el === veil) {
           activeVeilRef.current = null;
         }
-      }, 260);
+      }, 220);
       activeVeilRef.current = { el: veil, timer };
       return;
     }
@@ -374,6 +389,7 @@ export default function App() {
         <main
           className="relative z-10 mx-auto max-w-[920px] min-h-screen border-x overflow-x-clip"
           style={{
+            paddingTop: 'calc(4rem + env(safe-area-inset-top))',
             backgroundColor: 'var(--bg-canvas)',
             borderColor: 'var(--border-hairline)',
             boxShadow: 'var(--shadow-card)',
