@@ -144,7 +144,7 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
       year: '2026',
       role: 'Creator & Full-Stack',
       timeline: 'Shipped · Live',
-      liveUrl: 'https://memoport.vercel.app/',
+      liveUrl: 'https://memoport.aryanp.dev/',
       imageAlt: 'memoport portable memory handoff diagram transferring structured chat context and handoff.zip between AI agents',
       featured: true,
       stack: ['JavaScript', 'HTML / CSS', 'Supabase', 'AI API', 'ZIP Engine', 'Lenis'],
