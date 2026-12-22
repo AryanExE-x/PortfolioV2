@@ -45,7 +45,7 @@ export function useSmoothScroll() {
       const href = anchor.getAttribute('href');
       if (!href || href.length < 2) return;
 
-      if (href === '#top') {
+      if (href === '#top' || href === '#about') {
         e.preventDefault();
         lenis.scrollTo(0, { duration: 1.0 });
         return;

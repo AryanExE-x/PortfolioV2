@@ -283,7 +283,7 @@ export function Header({
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="min-[880px]:hidden border-t px-5 py-4 flex flex-col gap-1"
+          className="min-[880px]:hidden absolute top-full inset-x-0 z-20 border-t border-b px-5 py-4 flex flex-col gap-1 shadow-lg"
           style={{
             backgroundColor: 'var(--bg-canvas)',
             borderColor: 'var(--border-hairline)',

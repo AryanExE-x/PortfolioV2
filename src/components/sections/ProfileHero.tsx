@@ -117,7 +117,7 @@ export function ProfileHero({
   };
 
   return (
-    <div className="px-5 sm:px-10 pt-2 pb-10">
+    <div id="about" className="px-5 sm:px-10 pt-2 pb-10 scroll-mt-20">
       {/* Profile row */}
       <section aria-label="Profile" className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
         <div className="flex items-start gap-5">
@@ -207,7 +207,7 @@ export function ProfileHero({
       </section>
 
       {/* About prose */}
-      <section id="about" className="mt-10 scroll-mt-24">
+      <section className="mt-10">
         <h2 className="sr-only">About</h2>
         <div
           className="space-y-1.5 text-[15px] sm:text-[15.5px] leading-[1.68] max-w-[76ch]"
