@@ -1256,6 +1256,7 @@ export function SakuraHeaderCanvas({ theme }: SakuraHeaderCanvasProps) {
     >
       <canvas
         ref={canvasRef}
+        data-symbiote-invert="true"
         className="w-full h-full block"
         style={{ willChange: 'transform', transform: 'translateZ(0)' }}
       />

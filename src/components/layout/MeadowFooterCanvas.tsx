@@ -416,6 +416,7 @@ export function MeadowFooterCanvas({ theme }: MeadowFooterCanvasProps) {
     >
       <canvas
         ref={canvasRef}
+        data-symbiote-invert="true"
         className="w-full h-full block"
         style={{ willChange: 'transform', transform: 'translateZ(0)' }}
       />

@@ -137,6 +137,7 @@ export function SnowfallOverlay({ theme }: SnowfallOverlayProps) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
+      data-symbiote-invert="true"
       className="no-print fixed inset-0 z-[15] w-screen h-screen pointer-events-none"
       style={{ willChange: 'transform', transform: 'translateZ(0)' }}
     />

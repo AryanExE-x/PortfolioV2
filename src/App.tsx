@@ -34,31 +34,19 @@ import {
 } from './components/modals/PortfolioModals';
 import { DrawCanvasModal, DrawGalleryModal } from './components/modals/DrawboardModals';
 
-const STORAGE_THEME_KEY = 'flagship_portfolio_theme_v1';
+import {
+  ACTIVE_THEME_TRANSITION,
+  STORAGE_THEME_KEY,
+  loadInitialTheme,
+  syncBrowserChromeTheme,
+} from './utils/themeTransitions';
+import {
+  cancelClassicThemeTransition,
+  runClassicThemeTransition,
+} from './utils/classicThemeTransition';
+import { createSymbioteController, type SymbioteController } from './utils/symbiote';
+
 const ENABLE_SCROLL_PROGRESS = true;
-
-function loadInitialTheme(): ThemeMode {
-  try {
-    const stored = window.localStorage.getItem(STORAGE_THEME_KEY);
-    if (stored === 'light' || stored === 'dark') return stored;
-  } catch {
-    // default dark matte black
-  }
-  return 'dark';
-}
-
-function syncBrowserChromeTheme(mode: ThemeMode) {
-  if (typeof document === 'undefined') return;
-  const root = document.documentElement;
-  root.style.colorScheme = mode;
-  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  if (!meta) {
-    meta = document.createElement('meta');
-    meta.name = 'theme-color';
-    document.head.appendChild(meta);
-  }
-  meta.content = mode === 'dark' ? '#08090c' : '#fafbfc';
-}
 
 export default function App() {
   const config = DEFAULT_PORTFOLIO_CONFIG;
@@ -68,10 +56,13 @@ export default function App() {
   const [galleryError, setGalleryError] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>(loadInitialTheme);
   const themeRef = useRef<ThemeMode>(theme);
-  const activeTransitionRef = useRef<{ skipTransition?: () => void } | null>(null);
-  const activeAnimRef = useRef<Animation | null>(null);
-  const activeVeilRef = useRef<{ el: HTMLDivElement; timer: number } | null>(null);
-  const vtIdRef = useRef(0);
+  const symbioteRef = useRef<SymbioteController | null>(null);
+  const classicRefs = useRef({
+    activeTransitionRef: { current: null as { skipTransition?: () => void } | null },
+    activeAnimRef: { current: null as Animation | null },
+    activeVeilRef: { current: null as { el: HTMLDivElement; timer: number } | null },
+    vtIdRef: { current: 0 },
+  });
   themeRef.current = theme;
 
   // Smooth scrolling across wheel & anchor navigation
@@ -127,181 +118,62 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const savedClassicRefs = classicRefs.current;
+    if (ACTIVE_THEME_TRANSITION !== 'symbiote') {
+      return () => {
+        cancelClassicThemeTransition(savedClassicRefs);
+      };
+    }
+
+    const controller = createSymbioteController({
+      darkClass: 'dark',
+      storageKey: STORAGE_THEME_KEY,
+      getButton: () => document.querySelector<HTMLButtonElement>('[data-theme-toggle="true"]'),
+      onApply: (dark) => {
+        const next: ThemeMode = dark ? 'dark' : 'light';
+        themeRef.current = next;
+        syncBrowserChromeTheme(next);
+        flushSync(() => {
+          setTheme(next);
+        });
+      },
+    });
+    symbioteRef.current = controller;
     return () => {
-      vtIdRef.current += 1;
-      document.documentElement.classList.remove('vt-active');
-      if (activeVeilRef.current) {
-        window.clearTimeout(activeVeilRef.current.timer);
-        activeVeilRef.current.el.remove();
-        activeVeilRef.current = null;
-      }
-      try {
-        activeAnimRef.current?.cancel();
-      } catch {
-        // ignore
-      }
-      activeAnimRef.current = null;
-      try {
-        activeTransitionRef.current?.skipTransition?.();
-      } catch {
-        // ignore
-      }
-      activeTransitionRef.current = null;
+      controller.destroy();
+      symbioteRef.current = null;
+      cancelClassicThemeTransition(savedClassicRefs);
     };
   }, []);
 
   const handleToggleTheme = useCallback((origin?: { x: number; y: number }) => {
+    if (ACTIVE_THEME_TRANSITION === 'symbiote' && symbioteRef.current) {
+      symbioteRef.current.toggle(origin);
+      return;
+    }
+
     const previous = themeRef.current;
     const next: ThemeMode = previous === 'dark' ? 'light' : 'dark';
     themeRef.current = next;
     const root = document.documentElement;
-    const myId = ++vtIdRef.current;
 
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isTouchOrMobile =
-      typeof window !== 'undefined' &&
-      (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768);
-
-    // Cleanly cancel any in-flight veil, WAAPI animation, or View Transition
-    // so rapid clicks stay responsive and crisp
-    if (activeVeilRef.current) {
-      window.clearTimeout(activeVeilRef.current.timer);
-      activeVeilRef.current.el.remove();
-      activeVeilRef.current = null;
-    }
-    try {
-      activeAnimRef.current?.cancel();
-    } catch {
-      // ignore
-    }
-    activeAnimRef.current = null;
-    try {
-      activeTransitionRef.current?.skipTransition?.();
-    } catch {
-      // ignore
-    }
-    activeTransitionRef.current = null;
-
-    const applyDomAndState = (sync: boolean) => {
-      root.classList.toggle('dark', next === 'dark');
-      syncBrowserChromeTheme(next);
-      if (sync) {
-        flushSync(() => {
-          setTheme(next);
-        });
-      } else {
-        setTheme(next);
-      }
-    };
-
-    const doc = document as Document & {
-      startViewTransition?: (updateCallback: () => void) => {
-        ready: Promise<void>;
-        finished: Promise<void>;
-        skipTransition?: () => void;
-      };
-    };
-
-    if (prefersReduced) {
-      root.classList.remove('vt-active');
-      applyDomAndState(false);
-      return;
-    }
-
-    // Fallback crisp fade veil for touch/mobile or browsers without View Transitions
-    if (isTouchOrMobile || !doc.startViewTransition) {
-      root.classList.remove('vt-active');
-      const veil = document.createElement('div');
-      veil.className = 'theme-veil';
-      veil.setAttribute('aria-hidden', 'true');
-      veil.style.backgroundColor = previous === 'dark' ? '#08090c' : '#fafbfc';
-      document.body.appendChild(veil);
-      applyDomAndState(true);
-
-      const timer = window.setTimeout(() => {
-        veil.remove();
-        if (activeVeilRef.current?.el === veil) {
-          activeVeilRef.current = null;
+    runClassicThemeTransition({
+      previous,
+      next,
+      origin,
+      refs: classicRefs.current,
+      applyTheme: (mode, sync) => {
+        root.classList.toggle('dark', mode === 'dark');
+        syncBrowserChromeTheme(mode);
+        if (sync) {
+          flushSync(() => {
+            setTheme(mode);
+          });
+        } else {
+          setTheme(mode);
         }
-      }, 220);
-      activeVeilRef.current = { el: veil, timer };
-      return;
-    }
-
-    // Resolve exact circular reveal origin (center of theme toggle button by default)
-    let x = origin?.x;
-    let y = origin?.y;
-    if (x === undefined || y === undefined) {
-      const toggleBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle="true"]');
-      if (toggleBtn) {
-        const rect = toggleBtn.getBoundingClientRect();
-        x = rect.left + rect.width / 2;
-        y = rect.top + rect.height / 2;
-      } else {
-        x = window.innerWidth * 0.5;
-        y = 0;
-      }
-    }
-
-    const endRadius = Math.ceil(
-      Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y)
-      )
-    );
-
-    // Signature circular reveal with a crisper 340ms curve (removes the sluggish half-second tail)
-    // while canvas physics keep advancing smoothly so animations never stall or jump afterward.
-    const duration = 340;
-    const easing = 'cubic-bezier(0.25, 0.9, 0.32, 1)';
-
-    root.classList.add('vt-active');
-
-    try {
-      const transition = doc.startViewTransition(() => {
-        applyDomAndState(true);
-      });
-      activeTransitionRef.current = transition;
-
-      transition.ready
-        .then(() => {
-          if (vtIdRef.current !== myId) return;
-          const anim = root.animate(
-            {
-              clipPath: [
-                `circle(0px at ${x}px ${y}px)`,
-                `circle(${endRadius}px at ${x}px ${y}px)`,
-              ],
-            },
-            {
-              duration,
-              easing,
-              pseudoElement: '::view-transition-new(root)',
-              fill: 'both',
-            }
-          );
-          activeAnimRef.current = anim;
-        })
-        .catch(() => {
-          // ignore aborted transitions from rapid clicks
-        });
-
-      transition.finished
-        .catch(() => {
-          // ignore aborted transitions from rapid clicks
-        })
-        .finally(() => {
-          if (vtIdRef.current !== myId) return;
-          root.classList.remove('vt-active');
-          activeTransitionRef.current = null;
-          activeAnimRef.current = null;
-        });
-    } catch {
-      root.classList.remove('vt-active');
-      applyDomAndState(false);
-    }
+      },
+    });
   }, []);
 
   const loadPage = useCallback(async (before?: Parameters<typeof database.loadDrawings>[0]) => {

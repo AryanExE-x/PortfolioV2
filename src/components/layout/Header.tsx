@@ -228,6 +228,7 @@ export function Header({
           <button
             type="button"
             data-theme-toggle="true"
+            aria-pressed={theme === 'dark'}
             onClick={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               onToggleTheme({
