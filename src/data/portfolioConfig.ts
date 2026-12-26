@@ -25,7 +25,7 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
   ambientAudioUrl: '',
   ambientYoutubeId: 'dhBtlVfFdBw',
   resumeSummary:
-    'Computer Science & Engineering undergraduate at Shiv Nadar University (Expected 2029) and full-stack developer building AI tools, interactive 3D web experiences, and real-time software systems with React, Next.js, TypeScript, Node.js, PostgreSQL/Supabase, Python, and Three.js.',
+    'Computer Science & Engineering undergraduate at Shiv Nadar University (Expected 2029) and full-stack developer building AI tools, interactive 3D web experiences, and real-time software systems.',
   resumeSkills: [
     'React & Next.js',
     'TypeScript',
