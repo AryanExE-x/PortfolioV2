@@ -25,7 +25,7 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
   ambientAudioUrl: '',
   ambientYoutubeId: 'dhBtlVfFdBw',
   resumeSummary:
-    'Creative Developer and Full-Stack Engineer specializing in ultra-premium web experiences, React/Next.js architecture, Framer-grade motion choreography, interactive storytelling, and scalable software systems.',
+    'Computer Science & Engineering undergraduate at Shiv Nadar University (Expected 2029) and full-stack developer building AI tools, interactive 3D web experiences, and real-time software systems with React, Next.js, TypeScript, Node.js, PostgreSQL/Supabase, Python, and Three.js.',
   resumeSkills: [
     'React & Next.js',
     'TypeScript',

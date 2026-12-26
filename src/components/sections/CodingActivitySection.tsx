@@ -16,8 +16,44 @@ import {
   formatReadableDate,
   groupContributionsByWeek,
 } from '../../utils/activityHelpers';
+import {
+  mergeAlfaResponses,
+  mergeFaisalResponse,
+  shouldUseCachedLeetCode,
+  type AlfaCalendarPayload,
+  type AlfaProfilePayload,
+  type AlfaSolvedPayload,
+  type FaisalLeetCodePayload,
+} from '../../utils/leetcodeApi';
 
 const LEGEND_COUNTS = [0, 2, 4, 7, 20] as const;
+const LEETCODE_CACHE_KEY = 'leetcode_stats_cache_v1';
+
+function loadCachedLeetCode(): LeetCodeStatsData {
+  try {
+    const raw = window.localStorage.getItem(LEETCODE_CACHE_KEY);
+    if (!raw) return INITIAL_LEETCODE_STATS;
+    const parsed = JSON.parse(raw) as LeetCodeStatsData;
+    if (shouldUseCachedLeetCode(parsed, INITIAL_LEETCODE_STATS)) {
+      return parsed;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return INITIAL_LEETCODE_STATS;
+}
+
+async function fetchJsonSafe<T>(url: string, signal: AbortSignal): Promise<T | null> {
+  try {
+    const res = await fetch(url, { signal });
+    if (!res.ok) return null;
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
 
 function getContributionTileColor(count: number): string {
   if (count <= 0) return 'var(--gh-empty)';
@@ -35,7 +71,7 @@ function getContributionTileColor(count: number): string {
 
 export const CodingActivitySection = memo(function CodingActivitySection() {
   const [github, setGithub] = useState<GitHubActivityData>(INITIAL_GITHUB_ACTIVITY);
-  const [leetcode, setLeetcode] = useState<LeetCodeStatsData>(INITIAL_LEETCODE_STATS);
+  const [leetcode, setLeetcode] = useState<LeetCodeStatsData>(loadCachedLeetCode);
   const [hoveredDay, setHoveredDay] = useState<GitHubDay | null>(null);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const githubScrollRef = useRef<HTMLDivElement | null>(null);
@@ -65,37 +101,54 @@ export const CodingActivitySection = memo(function CodingActivitySection() {
         // Keep real snapshot on network errors
       });
 
-    fetch(`https://leetcode-api-faisalshohag.vercel.app/${LEETCODE_USERNAME}`, {
-      signal: controller.signal,
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (typeof data?.totalSolved !== 'number') return;
-        const acAll = Array.isArray(data?.totalSubmissions)
-          ? data.totalSubmissions.find((s: { difficulty?: string }) => s.difficulty === 'All')
-          : null;
-        setLeetcode((prev) => ({
-          ...prev,
-          totalSolved: data.totalSolved,
-          totalQuestions: data.totalQuestions || prev.totalQuestions,
-          easySolved: data.easySolved ?? prev.easySolved,
-          totalEasy: data.totalEasy || prev.totalEasy,
-          mediumSolved: data.mediumSolved ?? prev.mediumSolved,
-          totalMedium: data.totalMedium || prev.totalMedium,
-          hardSolved: data.hardSolved ?? prev.hardSolved,
-          totalHard: data.totalHard || prev.totalHard,
-          ranking: data.ranking || prev.ranking,
-          submissionCalendar:
-            data.submissionCalendar && Object.keys(data.submissionCalendar).length > 0
-              ? data.submissionCalendar
-              : prev.submissionCalendar,
-          totalSubmissions:
-            typeof acAll?.submissions === 'number' ? acAll.submissions : prev.totalSubmissions,
-        }));
-      })
-      .catch(() => {
-        // Keep real snapshot on network errors
+    const refreshLeetCode = async () => {
+      const base = `https://alfa-leetcode-api.onrender.com/${LEETCODE_USERNAME}`;
+      const [profileRes, solvedRes, calendarRes] = await Promise.allSettled([
+        fetchJsonSafe<AlfaProfilePayload>(`${base}/profile`, controller.signal),
+        fetchJsonSafe<AlfaSolvedPayload>(`${base}/solved`, controller.signal),
+        fetchJsonSafe<AlfaCalendarPayload>(`${base}/calendar`, controller.signal),
+      ]);
+
+      const profile = profileRes.status === 'fulfilled' ? profileRes.value : null;
+      const solved = solvedRes.status === 'fulfilled' ? solvedRes.value : null;
+      const calendar = calendarRes.status === 'fulfilled' ? calendarRes.value : null;
+
+      if (controller.signal.aborted) return;
+
+      const saveIfFresh = (next: LeetCodeStatsData) => {
+        try {
+          window.localStorage.setItem(LEETCODE_CACHE_KEY, JSON.stringify(next));
+        } catch {
+          // ignore storage errors
+        }
+      };
+
+      if (profile || solved || calendar) {
+        setLeetcode((prev) => {
+          const merged = mergeAlfaResponses(prev, { profile, solved, calendar });
+          if (!merged) return prev;
+          saveIfFresh(merged);
+          return merged;
+        });
+        return;
+      }
+
+      // Fallback mirror if alfa-leetcode-api is temporarily unavailable
+      const fallback = await fetchJsonSafe<FaisalLeetCodePayload>(
+        `https://leetcode-api-faisalshohag.vercel.app/${LEETCODE_USERNAME}`,
+        controller.signal
+      );
+      if (controller.signal.aborted || !fallback) return;
+
+      setLeetcode((prev) => {
+        const merged = mergeFaisalResponse(prev, fallback);
+        if (!merged) return prev;
+        saveIfFresh(merged);
+        return merged;
       });
+    };
+
+    void refreshLeetCode();
 
     return () => controller.abort();
   }, []);
