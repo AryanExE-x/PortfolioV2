@@ -1,6 +1,6 @@
-# Portfolio — Organized Project Structure
+# Aryan Prasad — Portfolio
 
-A luxury matte-black creative developer & design engineer portfolio with circular View Transitions dark/light theme reveal, ambient snowfall, smooth scrolling, animated aurora-dither header and footer banners, `Ctrl+K` command search, case study modals, 1-page themed PDF resume export, and a guestbook Drawboard.
+Aryan Prasad — Full-stack developer & CSE undergrad building AI tools, interactive 3D web experiences, software systems, and computational research. Includes circular View Transitions dark/light theme reveal, ambient snowfall, smooth scrolling, animated sakura & meadow canvases, `Ctrl+K` command search, case study modals, research report viewer, 1-page PDF resume export, and a guestbook Drawboard.
 
 ## Folder Map
 
