@@ -147,6 +147,7 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
       liveUrl: 'https://memoport.aryanp.dev/',
       imageAlt: 'memoport portable memory handoff diagram transferring structured chat context and handoff.zip between AI agents',
       featured: true,
+      topPick: true,
       stack: ['JavaScript', 'HTML / CSS', 'Supabase', 'AI API', 'ZIP Engine', 'Lenis'],
       summary:
         'Built memoport, a portable memory and handoff tool that turns AI conversations into structured, agent-ready ZIP bundles. When a session hits its token limit or you switch between ChatGPT, Claude, Gemini, Cursor, or any coding agent mid-build, memoport preserves your exact cutoff state, decisions, project files, and next steps so the next AI picks up right where you left off.',
@@ -173,14 +174,15 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
       category: 'Developer Tools',
       year: '2026',
       role: 'Creator & Full-Stack',
-      timeline: 'In Progress',
-      liveUrl: '',
-      inProgress: true,
+      timeline: 'Shipped · Live',
+      liveUrl: 'https://rewind.aryanp.dev/',
+      inProgress: false,
       imageAlt: 'REWIND interactive 3D particle timeline showing interconnected repository files, contributor orbits, and a chronological commit scrubber',
       featured: true,
+      topPick: true,
       stack: ['GitHub API', 'Three.js', 'React Three Fiber', 'D3.js', 'Supabase', 'AI API'],
       summary:
-        'Building REWIND — Watch your codebase evolve, a platform that converts GitHub repositories into interactive visual timelines. Instead of scrolling through hundreds of raw commits, developers press play in a dark 3D particle space where every file is a living node — spawning new files, forming dependency connections, and animating contributor activity across the repository’s history.',
+        'Built REWIND — Watch your codebase evolve, a platform that converts GitHub repositories into interactive visual timelines. Instead of scrolling through hundreds of raw commits, developers press play in a dark 3D particle space where every file is a living node — spawning new files, forming dependency connections, and animating contributor activity across the repository’s history.',
       challenge:
         'Understanding how an unfamiliar codebase actually grew requires piecing together fragmented git logs, pull requests, and static directory trees — slowing down onboarding, code reviews, and open-source exploration.',
       solution:
@@ -195,9 +197,45 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
       metrics: [
         { label: 'Interface', value: '3D Particle Graph' },
         { label: 'Core Engine', value: 'Three.js + D3' },
-        { label: 'Status', value: 'In Progress' },
+        { label: 'Insights', value: 'AI Explanations' },
       ],
       accentColor: '#ef4444',
+    },
+    {
+      id: 'after',
+      title: 'AFTER',
+      tagline:
+        'Free, local-language claims navigator helping low-income families recover owed benefits after losing an earner.',
+      category: 'Social Impact',
+      year: '2026',
+      role: 'Creator & Full-Stack',
+      timeline: 'In Progress',
+      liveUrl: '',
+      inProgress: true,
+      statusLabel: 'IN PROGRESS',
+      imageAlt:
+        'AFTER claims navigator workflow turning voice answers and passbook or payslip photos into an ordered benefit checklist and filled draft forms',
+      featured: true,
+      stack: ['Voice AI', 'OCR', 'Local Languages', 'Document Workflows', 'NGO-First'],
+      summary:
+        'Building AFTER, a free claims navigator for families who lose a primary earner. Through spoken local-language questions and simple photos of passbooks and payslips, families receive a clear, ordered plan showing which money may be owed — provident fund, insurance, pension, and bank balances — which document unlocks each step, and pre-filled draft forms ready to file.',
+      challenge:
+        'After a bereavement, low-income families often forfeit rightful provident fund, insurance, pension, and bank dues because claim rules are fragmented, form-heavy, and only available in English — while paid intermediaries such as Kustodian remain out of reach.',
+      solution:
+        'Designing an accessible voice-first and photo-driven pipeline tailored for distribution through NGOs: families answer guided questions aloud in their local language, scan passbooks or payslips, and get a dependency-ordered action roadmap alongside ready-to-review draft forms at zero cost.',
+      highlights: [
+        'Voice-first guided Q&A in local languages so families with limited literacy or English fluency can navigate claims without reading dense portals.',
+        'Document photo intake for passbooks, payslips, and identity records to extract key policy, employer, and account details automatically.',
+        'Ordered claim roadmap mapping potential entitlements across provident fund, insurance, pension, and bank balances — including which document unlocks the next.',
+        'Auto-generated draft claim forms reducing paperwork errors and repeat visits to government offices or bank branches.',
+        'Built specifically as free public-good tooling distributed alongside NGOs and community caseworkers, addressing the gap left by paid recovery services.',
+      ],
+      metrics: [
+        { label: 'Input', value: 'Voice + Photo' },
+        { label: 'Coverage', value: 'PF · Ins. · Pension' },
+        { label: 'Access', value: 'Free · NGO-First' },
+      ],
+      accentColor: '#f59e0b',
     },
     {
       id: 'phi-dro',

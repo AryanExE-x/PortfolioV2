@@ -38,13 +38,17 @@ export function ProjectsSection({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-9">
         {displayProjects.map((project, idx) => {
-          const isHeroCard = displayProjects.length === 3 && idx === 0;
+          const isHeroCard =
+            (displayProjects.length === 5 && project.id === 'after') ||
+            (displayProjects.length % 2 === 1 &&
+              displayProjects.length !== 5 &&
+              idx === displayProjects.length - 1);
           return (
           <article
             key={project.id}
             className={`sketchy-card group flex flex-col p-3.5 sm:p-4 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 ${isHeroCard ? 'md:col-span-2' : ''}`}
           >
-            {project.id === 'memoport' && (
+            {(project.topPick || project.id === 'memoport') && (
               <div
                 className="pointer-events-none absolute -top-6 -left-2 z-20 inline-flex flex-col items-center -rotate-[11deg] select-none"
                 aria-label="Top project"
@@ -184,7 +188,7 @@ export function ProjectsSection({
                     </span>
                     <span className="truncate">{project.title}</span>
                     <span className="inline-flex items-center px-2 py-[3.5px] rounded-[5px] border border-amber-500/45 bg-amber-500/12 text-amber-700 dark:text-amber-300 font-tile text-[10px] leading-none whitespace-nowrap shrink-0">
-                      In Progress
+                      {project.statusLabel || 'In Progress'}
                     </span>
                   </button>
                 ) : (

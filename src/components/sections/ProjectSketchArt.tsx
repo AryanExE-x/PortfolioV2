@@ -732,6 +732,226 @@ export function ProjectSketchArt({ project, className = '' }: ProjectSketchArtPr
           </svg>
         );
 
+      case 'after':
+        return (
+          <svg
+            viewBox="0 0 400 250"
+            className="w-full h-full overflow-visible"
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            role="img"
+            aria-label={project.imageAlt}
+          >
+            {/* Soft organic wash backdrop */}
+            <ellipse cx="200" cy="122" rx="158" ry="86" fill={wash} transform="rotate(-1.2 200 122)" />
+
+            {/* Left card: Voice Q&A + Photo scan intake */}
+            <path
+              d="M22 48 L124 46 L126 186 L20 188 Z"
+              fill={surface}
+              stroke={ink}
+              strokeWidth="2.1"
+            />
+            <path d="M21 68 L124 67" stroke={ink} strokeWidth="1.3" />
+            <text
+              x="31"
+              y="61"
+              fill={ink}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="8.2"
+              fontWeight="600"
+            >
+              1. intake
+            </text>
+
+            {/* Voice waveform pill */}
+            <rect
+              x="32"
+              y="80"
+              width="82"
+              height="32"
+              rx="6"
+              fill={washSoft}
+              stroke={ink}
+              strokeWidth="1.3"
+            />
+            <path d="M44 96 L44 96" stroke={ink} strokeWidth="2.4" />
+            <path d="M51 90 L51 102" stroke={ink} strokeWidth="2" />
+            <path d="M58 86 L58 106" stroke={ink} strokeWidth="2" />
+            <path d="M65 91 L65 101" stroke={ink} strokeWidth="2" />
+            <path d="M72 88 L72 104" stroke={ink} strokeWidth="2" />
+            <path d="M79 93 L79 99" stroke={ink} strokeWidth="2" />
+            <path d="M86 89 L86 103" stroke={muted} strokeWidth="1.8" />
+            <path d="M93 93 L93 99" stroke={muted} strokeWidth="1.8" />
+            <path d="M100 96 L100 96" stroke={muted} strokeWidth="2" />
+
+            <text
+              x="33"
+              y="124"
+              fill={muted}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="7"
+            >
+              voice · local lang
+            </text>
+
+            {/* Passbook / payslip scan frame */}
+            <path
+              d="M35 135 L110 134 L111 172 L34 173 Z"
+              fill={surface}
+              stroke={muted}
+              strokeWidth="1.2"
+              strokeDasharray="3 3"
+            />
+            <path d="M35 142 L35 135 L42 135" stroke={ink} strokeWidth="1.6" />
+            <path d="M103 134 L110 134 L110 141" stroke={ink} strokeWidth="1.6" />
+            <path d="M34 166 L34 173 L41 173" stroke={ink} strokeWidth="1.6" />
+            <path d="M104 172 L111 172 L111 165" stroke={ink} strokeWidth="1.6" />
+            <path d="M44 148 L92 148" stroke={ink} strokeWidth="1.5" />
+            <path d="M44 156 L78 156" stroke={muted} strokeWidth="1.3" />
+            <path d="M44 164 L98 164" stroke={muted} strokeWidth="1.2" />
+
+            {/* Connector arrow 1 -> 2 */}
+            <path d="M128 118 L146 118" stroke={ink} strokeWidth="1.7" />
+            <path d="M141 113 L147 118 L141 123" stroke={ink} strokeWidth="1.7" />
+
+            {/* Center card: Ordered Claim Unlock Roadmap */}
+            <path
+              d="M149 42 L262 40 L264 192 L148 194 Z"
+              fill={surface}
+              stroke={ink}
+              strokeWidth="2.1"
+            />
+            <path d="M148 62 L262 61" stroke={ink} strokeWidth="1.3" />
+            <text
+              x="159"
+              y="55"
+              fill={ink}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="8.2"
+              fontWeight="600"
+            >
+              2. claim plan
+            </text>
+
+            {/* Vertical unlock dependency spine */}
+            <path d="M167 84 L167 166" stroke={muted} strokeWidth="1.3" strokeDasharray="3 3" />
+
+            {/* Step rows */}
+            {[
+              { y: 84, label: 'provident fund', filled: true },
+              { y: 112, label: 'insurance policy', filled: true },
+              { y: 140, label: 'family pension', filled: false },
+              { y: 168, label: 'bank balances', filled: false },
+            ].map((step) => (
+              <g key={step.label}>
+                <circle
+                  cx="167"
+                  cy={step.y}
+                  r="5.5"
+                  fill={step.filled ? ink : surface}
+                  stroke={ink}
+                  strokeWidth="1.5"
+                />
+                {step.filled && (
+                  <path
+                    d={`M164.5 ${step.y} L166.5 ${step.y + 2} L170 ${step.y - 2}`}
+                    stroke={surface}
+                    strokeWidth="1.3"
+                  />
+                )}
+                <text
+                  x="179"
+                  y={step.y + 3}
+                  fill={step.filled ? ink : muted}
+                  fontFamily="JetBrains Mono, ui-monospace, monospace"
+                  fontSize="7.4"
+                  fontWeight={step.filled ? '600' : '400'}
+                >
+                  {step.label}
+                </text>
+              </g>
+            ))}
+
+            {/* Connector arrow 2 -> 3 */}
+            <path d="M266 118 L284 118" stroke={ink} strokeWidth="1.7" />
+            <path d="M279 113 L285 118 L279 123" stroke={ink} strokeWidth="1.7" />
+
+            {/* Right card: Draft Filled Form */}
+            <path
+              d="M287 48 L378 46 L380 186 L286 188 Z"
+              fill={surface}
+              stroke={ink}
+              strokeWidth="2.1"
+            />
+            <path d="M286 68 L378 67" stroke={ink} strokeWidth="1.3" />
+            <text
+              x="297"
+              y="61"
+              fill={ink}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="8.2"
+              fontWeight="600"
+            >
+              3. draft form
+            </text>
+
+            {/* Pre-filled form lines */}
+            <rect x="298" y="82" width="68" height="10" rx="2.5" fill={washSoft} stroke={muted} strokeWidth="1" />
+            <path d="M302 87 L344 87" stroke={ink} strokeWidth="1.4" />
+            <rect x="298" y="100" width="68" height="10" rx="2.5" fill={washSoft} stroke={muted} strokeWidth="1" />
+            <path d="M302 105 L356 105" stroke={ink} strokeWidth="1.4" />
+            <rect x="298" y="118" width="68" height="10" rx="2.5" fill={washSoft} stroke={muted} strokeWidth="1" />
+            <path d="M302 123 L338 123" stroke={ink} strokeWidth="1.4" />
+            <rect x="298" y="136" width="68" height="10" rx="2.5" fill={washSoft} stroke={muted} strokeWidth="1" />
+            <path d="M302 141 L350 141" stroke={muted} strokeWidth="1.3" />
+
+            {/* Ready check badge inside form */}
+            <circle cx="352" cy="167" r="9.5" fill={ink} />
+            <path d="M348 167 L351 170 L356.5 164" stroke={surface} strokeWidth="1.7" />
+            <text
+              x="298"
+              y="170"
+              fill={muted}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="7"
+            >
+              ngo-ready
+            </text>
+
+            {/* Bottom captions */}
+            <text
+              x="26"
+              y="214"
+              fill={muted}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="9.4"
+            >
+              passbook · payslip · voice
+            </text>
+            <text
+              x="292"
+              y="214"
+              fill={ink}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="9.2"
+              opacity="0.85"
+            >
+              free · ngo help
+            </text>
+            <text
+              x="126"
+              y="232"
+              fill={muted}
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+              fontSize="8.8"
+            >
+              ordered recovery plan for families
+            </text>
+          </svg>
+        );
+
       default:
         // Neutral placeholder schematic for future custom projects
         return (

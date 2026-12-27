@@ -173,7 +173,7 @@ export function CaseStudyModal({
                     <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
                     <span className="motion-safe:animate-pulse relative inline-flex rounded-full w-2 h-2 bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.85)]" />
                   </span>
-                  <span>In Progress</span>
+                  <span>{project.statusLabel || 'In Progress'}</span>
                 </span>
               )}
               {project.liveUrl && (
@@ -608,7 +608,7 @@ export function ProjectsArchiveModal({
                     </span>
                     <span className="truncate">{project.title}</span>
                     <span className="inline-flex items-center px-1.5 py-[3.5px] rounded-[5px] border border-amber-500/45 bg-amber-500/12 text-amber-700 dark:text-amber-300 font-tile text-[9.5px] leading-none whitespace-nowrap shrink-0">
-                      In Progress
+                      {project.statusLabel || 'In Progress'}
                     </span>
                   </span>
                 ) : (

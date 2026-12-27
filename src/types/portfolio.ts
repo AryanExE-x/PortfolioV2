@@ -21,13 +21,16 @@ export interface ProjectItem {
     | 'Creative Tools'
     | 'AI Systems'
     | 'Developer Tools'
-    | 'Design Systems';
+    | 'Design Systems'
+    | 'Social Impact';
   year: string;
   role: string;
   timeline: string;
   liveUrl: string;
   repoUrl?: string;
   inProgress?: boolean;
+  statusLabel?: string;
+  topPick?: boolean;
   imageUrl?: string;
   imageAlt: string;
   featured: boolean;
