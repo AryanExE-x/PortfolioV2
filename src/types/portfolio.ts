@@ -39,6 +39,7 @@ export interface ProjectItem {
   challenge: string;
   solution: string;
   highlights: string[];
+  resumeBullets?: string[];
   metrics: ProjectMetric[];
   accentColor: string;
 }

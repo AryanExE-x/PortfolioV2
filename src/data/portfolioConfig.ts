@@ -160,6 +160,10 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
         'Automatically skips node_modules and .env* files while masking API keys, private tokens, passwords, and emails before export.',
         'Captures the original chat title, locked requirements, open bugs, and exact cutoff line alongside versioned restorable snapshots and Supabase cloud + local browser sync.',
       ],
+      resumeBullets: [
+        'Packages AI chats, project files, and exact cutoff state into universal handoff ZIPs to switch agents mid-build without losing context.',
+        'Auto-excludes .env/node_modules and redacts secrets, tokens, and emails, with versioned snapshots plus Supabase and local sync.',
+      ],
       metrics: [
         { label: 'Bundle format', value: 'Universal .zip' },
         { label: 'Security', value: 'Auto redaction' },
@@ -193,6 +197,10 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
         'AI-generated commit explanations alongside architecture evolution views, dependency visualization, and automatic detection of major development milestones.',
         'Version-to-version codebase comparison and generated project development documentaries built to help teams tell the story of how software evolved.',
         'Designed for software development teams, open-source maintainers, engineering managers, students exploring unfamiliar repositories, and companies onboarding new developers.',
+      ],
+      resumeBullets: [
+        'Turns GitHub repositories into interactive 3D particle timelines animating file growth, dependency graphs, and contributor activity.',
+        'Pairs chronological replay scrubbing with AI commit explanations, milestone detection, and version-to-version codebase comparisons.',
       ],
       metrics: [
         { label: 'Interface', value: '3D Particle Graph' },
@@ -229,6 +237,10 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
         'Ordered claim roadmap mapping potential entitlements across provident fund, insurance, pension, and bank balances — including which document unlocks the next.',
         'Auto-generated draft claim forms reducing paperwork errors and repeat visits to government offices or bank branches.',
         'Built specifically as free public-good tooling distributed alongside NGOs and community caseworkers, addressing the gap left by paid recovery services.',
+      ],
+      resumeBullets: [
+        'Free, local-language claims navigator helping bereaved low-income families identify owed PF, insurance, pension, and bank balances.',
+        'Turns voice Q&A and passbook/payslip photos into an ordered claim roadmap with pre-filled draft forms for NGO-assisted filing.',
       ],
       metrics: [
         { label: 'Input', value: 'Voice + Photo' },
@@ -268,6 +280,10 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
         'Designed and integrated the power distribution architecture, including PDB, LiPo battery, ESCs, flight controller, motors, and sensing/control electronics.',
         'Performed end-to-end hardware-software integration, debugging, testing, and system validation of the prototype.',
       ],
+      resumeBullets: [
+        'Engineered a fire-detection quadcopter linking MQ-135 smoke and PIR sensors, an ESP32 hub, and Radiolink F722 over SBUS.',
+        'Hosted a web dashboard on the ESP32 for smartphone flight controls, live telemetry, event logging, and threshold buzzer alerts.',
+      ],
       metrics: [
         { label: 'Control link', value: 'ESP32 → SBUS' },
         { label: 'Sensor suite', value: 'MQ-135 + PIR' },
@@ -305,6 +321,10 @@ export const DEFAULT_PORTFOLIO_CONFIG: PortfolioConfig = {
         'Automated post-resolution evacuation routing to direct displaced civilians to the nearest available shelter while raising critical capacity warnings whenever demand exceeds space.',
         'Delivered five unified command modules — City Map, Incidents, Responders, Shelters, and Reports — paired with a persistent live Notification Centre and keyboard shortcuts.',
         'Validated routing, escalation, access control, edge-case inputs, and concurrent stress loads with an automated suite of 34 tests (34 passed, 0 failed).',
+      ],
+      resumeBullets: [
+        'Built a 5-layer real-time emergency command platform (~4,400 LOC) coordinating multi-agency dispatch across a live 12×12 city map.',
+        'Implemented Manhattan routing, auto-escalation, RBAC, evacuation, and async state (34/34 tests passed).',
       ],
       metrics: [
         { label: 'Codebase', value: '4,400+ LOC' },

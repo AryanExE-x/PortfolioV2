@@ -649,25 +649,26 @@ function ClassicResumeDocument({
   const portfolioUrl = 'https://aryanp.dev';
   const formattedLocation = config.location.replace(/\s*·\s*/g, ', ');
 
-  const resumeProjects = config.projects.slice(0, 4).map((project, idx) => {
+  const resumeProjects = config.projects.map((project) => {
     const hasRealLiveUrl =
       Boolean(project.liveUrl) && !project.liveUrl.includes('example.com');
-    const bulletLimit = idx < 2 ? 3 : 2;
     const bullets =
-      project.highlights.length > 0
-        ? project.highlights.slice(0, bulletLimit)
-        : [project.summary];
+      project.resumeBullets && project.resumeBullets.length > 0
+        ? project.resumeBullets
+        : project.highlights.length > 0
+          ? project.highlights.slice(0, 2)
+          : [project.summary];
     return { project, hasRealLiveUrl, bullets };
   });
 
   return (
     <div className={`resume-latex-sheet ${className}`}>
       {/* Centered Name & Contact Row */}
-      <header className="print-section text-center mb-[8.5pt]">
-        <h1 className="resume-latex-name text-[24pt] font-normal leading-[1.06]">
+      <header className="print-section text-center mb-[7.5pt]">
+        <h1 className="resume-latex-name text-[23.5pt] font-normal leading-[1.06]">
           {config.fullName}
         </h1>
-        <div className="mt-[3.5pt] flex flex-wrap items-center justify-center gap-x-[4.5pt] gap-y-[2pt] text-[9pt] font-normal leading-[1.2] text-[#000000]">
+        <div className="mt-[3pt] flex flex-wrap items-center justify-center gap-x-[4.5pt] gap-y-[2pt] text-[8.9pt] font-normal leading-[1.2] text-[#000000]">
           <span className="inline-flex items-center gap-[2.5pt] whitespace-nowrap">
             <MapPin className="w-[8.2pt] h-[8.2pt] stroke-[1.9] shrink-0 text-[#000000]" aria-hidden="true" />
             <span>{formattedLocation}</span>
@@ -722,34 +723,34 @@ function ClassicResumeDocument({
       </header>
 
       {/* Summary */}
-      <section className="print-section mb-[7.5pt]">
-        <h2 className="resume-latex-heading text-[11.2pt] mb-[3.5pt]">Summary</h2>
-        <p className="text-[9pt] font-normal leading-[1.3] text-[#000000]">{config.resumeSummary}</p>
+      <section className="print-section mb-[6.5pt]">
+        <h2 className="resume-latex-heading text-[11pt] mb-[3pt]">Summary</h2>
+        <p className="text-[8.9pt] font-normal leading-[1.28] text-[#000000]">{config.resumeSummary}</p>
       </section>
 
       {/* Experience */}
-      <section className="print-section mb-[7.5pt]">
-        <h2 className="resume-latex-heading text-[11.2pt] mb-[4pt]">Experience</h2>
-        <div className="space-y-[5.5pt]">
+      <section className="print-section mb-[6.5pt]">
+        <h2 className="resume-latex-heading text-[11pt] mb-[3.5pt]">Experience</h2>
+        <div className="space-y-[4.5pt]">
           {config.experience.map((exp) => (
             <div key={exp.id}>
               <div className="flex items-baseline justify-between gap-4">
-                <p className="text-[9.2pt] font-bold leading-[1.18] text-[#000000]">
+                <p className="text-[9.1pt] font-bold leading-[1.16] text-[#000000]">
                   {exp.company}
                 </p>
-                <p className="text-[9pt] font-bold leading-[1.18] text-[#000000] whitespace-nowrap">
+                <p className="text-[8.9pt] font-bold leading-[1.16] text-[#000000] whitespace-nowrap">
                   {exp.period}
                 </p>
               </div>
               <div className="flex items-baseline justify-between gap-4 mt-[0.5pt]">
-                <p className="text-[8.9pt] italic font-normal leading-[1.18] text-[#000000]">
+                <p className="text-[8.8pt] italic font-normal leading-[1.16] text-[#000000]">
                   {exp.role}
                 </p>
-                <p className="text-[8.9pt] italic font-normal leading-[1.18] text-[#000000] text-right">
+                <p className="text-[8.8pt] italic font-normal leading-[1.16] text-[#000000] text-right">
                   {exp.location}
                 </p>
               </div>
-              <ul className="mt-[2pt] pl-[12.5pt] list-disc marker:text-[#000000] space-y-[1.2pt] text-[8.95pt] font-normal leading-[1.26] text-[#000000]">
+              <ul className="mt-[1.8pt] pl-[12.5pt] list-disc marker:text-[#000000] space-y-[1pt] text-[8.85pt] font-normal leading-[1.24] text-[#000000]">
                 <li>{exp.description}</li>
               </ul>
             </div>
@@ -758,18 +759,21 @@ function ClassicResumeDocument({
       </section>
 
       {/* Projects */}
-      <section className="print-section mb-[7.5pt]">
-        <h2 className="resume-latex-heading text-[11.2pt] mb-[4pt]">Projects</h2>
-        <div className="space-y-[6pt]">
+      <section className="print-section mb-[6.5pt]">
+        <h2 className="resume-latex-heading text-[11pt] mb-[3.5pt]">Projects</h2>
+        <div className="space-y-[4.8pt]">
           {resumeProjects.map(({ project, hasRealLiveUrl, bullets }) => (
             <div key={project.id}>
               <div className="flex items-baseline justify-between gap-4">
-                <p className="text-[9.2pt] font-bold leading-[1.18] text-[#000000]">
+                <p className="text-[9.1pt] font-bold leading-[1.16] text-[#000000]">
                   {project.title}
                   <span className="font-normal"> — </span>
                   <span className="font-bold">{project.category}</span>
+                  {project.inProgress && (
+                    <span className="font-normal italic text-[8.4pt]"> (In Progress)</span>
+                  )}
                 </p>
-                <div className="flex items-center gap-[4pt] text-[8.9pt] leading-[1.18] text-[#000000] whitespace-nowrap">
+                <div className="flex items-center gap-[4pt] text-[8.8pt] leading-[1.16] text-[#000000] whitespace-nowrap">
                   {project.repoUrl && (
                     <a
                       href={project.repoUrl}
@@ -798,10 +802,10 @@ function ClassicResumeDocument({
                   )}
                 </div>
               </div>
-              <p className="mt-[0.5pt] text-[8.85pt] italic font-normal leading-[1.18] text-[#000000]">
+              <p className="mt-[0.4pt] text-[8.65pt] italic font-normal leading-[1.15] text-[#000000]">
                 {project.stack.join(', ')}
               </p>
-              <ul className="mt-[2pt] pl-[12.5pt] list-disc marker:text-[#000000] space-y-[1.2pt] text-[8.9pt] font-normal leading-[1.25] text-[#000000]">
+              <ul className="mt-[1.6pt] pl-[12.5pt] list-disc marker:text-[#000000] space-y-[1pt] text-[8.75pt] font-normal leading-[1.22] text-[#000000]">
                 {bullets.map((bullet) => (
                   <li key={bullet}>{bullet}</li>
                 ))}
@@ -812,25 +816,25 @@ function ClassicResumeDocument({
       </section>
 
       {/* Education */}
-      <section className="print-section mb-[7.5pt]">
-        <h2 className="resume-latex-heading text-[11.2pt] mb-[4pt]">Education</h2>
-        <div className="space-y-[4.5pt]">
+      <section className="print-section mb-[6.5pt]">
+        <h2 className="resume-latex-heading text-[11pt] mb-[3.5pt]">Education</h2>
+        <div className="space-y-[4pt]">
           {config.education.map((edu) => (
             <div key={edu.id}>
               <div className="flex items-baseline justify-between gap-4">
-                <p className="text-[9.2pt] font-bold leading-[1.18] text-[#000000]">
+                <p className="text-[9.1pt] font-bold leading-[1.16] text-[#000000]">
                   {edu.institution}
                 </p>
-                <p className="text-[9pt] font-bold leading-[1.18] text-[#000000] whitespace-nowrap">
+                <p className="text-[8.9pt] font-bold leading-[1.16] text-[#000000] whitespace-nowrap">
                   {edu.location.replace('-', ', ')}
                 </p>
               </div>
               <div className="flex items-baseline justify-between gap-4 mt-[0.5pt]">
-                <p className="text-[8.9pt] italic font-normal leading-[1.18] text-[#000000]">
+                <p className="text-[8.8pt] italic font-normal leading-[1.16] text-[#000000]">
                   {edu.degree.replace(/\s*·\s*/g, ' in ')}
                 </p>
                 {edu.period && (
-                  <p className="text-[8.9pt] italic font-normal leading-[1.18] text-[#000000] whitespace-nowrap">
+                  <p className="text-[8.8pt] italic font-normal leading-[1.16] text-[#000000] whitespace-nowrap">
                     {edu.period}
                   </p>
                 )}
@@ -842,8 +846,8 @@ function ClassicResumeDocument({
 
       {/* Technical Skills */}
       <section className="print-section">
-        <h2 className="resume-latex-heading text-[11.2pt] mb-[3.5pt]">Technical Skills</h2>
-        <div className="space-y-[1.8pt] text-[8.95pt] leading-[1.26] text-[#000000]">
+        <h2 className="resume-latex-heading text-[11pt] mb-[3pt]">Technical Skills</h2>
+        <div className="space-y-[1.6pt] text-[8.85pt] leading-[1.24] text-[#000000]">
           {config.skillGroups.map((group) => (
             <p key={group.id}>
               <strong className="font-bold text-[#000000]">
