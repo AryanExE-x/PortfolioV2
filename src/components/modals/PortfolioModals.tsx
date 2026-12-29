@@ -526,35 +526,6 @@ export function ProjectsArchiveModal({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-3">
         {filtered.map((project) => (
           <article key={project.id} className="sketchy-card group flex flex-col p-3.5">
-            {project.id === 'memoport' && (
-              <div
-                className="pointer-events-none absolute -top-5 -left-2 z-20 inline-flex flex-col items-center -rotate-[11deg] select-none"
-                aria-label="Top project"
-              >
-                <svg
-                  viewBox="0 0 100 84"
-                  className="w-[30px] h-[25px] drop-shadow-[0_3px_8px_rgba(245,158,11,0.4)]"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path d="M14 68 L10 30 L32 45 L50 18 L68 45 L90 30 L86 68 Z" fill="#FCD34D" />
-                  <path d="M14 68 L10 30 L21 37 L24 68 Z" fill="#FDE68A" opacity="0.85" />
-                  <path d="M32 45 L50 18 L43 44 L34 50 Z" fill="#FDE68A" opacity="0.7" />
-                  <path d="M86 68 L90 30 L79 37 L76 68 Z" fill="#D97706" opacity="0.28" />
-                  <rect x="9" y="64" width="82" height="16" rx="8" fill="#F59E0B" />
-                  <path d="M17 64 H32 C26 64 22 68 22 72 C22 75 24 78 27 80 H17 A8 8 0 0 1 17 64 Z" fill="#FBBF24" opacity="0.85" />
-                  <circle cx="10" cy="27" r="10.5" fill="#FFA000" />
-                  <path d="M5.2 26.5 A5.8 5.8 0 0 1 10.6 20.8" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" />
-                  <circle cx="50" cy="12" r="11" fill="#FFA000" />
-                  <path d="M45 11.4 A6 6 0 0 1 50.8 5.4" stroke="#FFFFFF" strokeWidth="3.4" strokeLinecap="round" />
-                  <circle cx="90" cy="27" r="10.5" fill="#FFA000" />
-                  <path d="M85.2 26.5 A5.8 5.8 0 0 1 90.6 20.8" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" />
-                </svg>
-                <span className="-mt-[1px] inline-flex items-center px-1.5 py-[2.5px] rounded-[5px] border border-amber-500/50 dark:border-amber-400/55 bg-amber-50 dark:bg-[#191408] text-amber-700 dark:text-amber-300 font-tile text-[9px] tracking-[0.11em] leading-none">
-                  TOP
-                </span>
-              </div>
-            )}
             <button
               type="button"
               onClick={() => {
